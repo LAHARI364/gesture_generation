@@ -1,0 +1,17 @@
+seed: 42
+window_min_s: 2.0
+window_max_s: 5.0
+fps: 25
+audio_sample_rate: 16000
+wavlm_variant: "base"          # base -> 768 dim, large -> 1024 dim
+big_five_order: ["O", "C", "E", "A", "N"]
+reply_max_words: 8
+agent_max_tool_calls: 5
+num_personas: 8
+mode_labels: ["SILENT", "BACKCHANNEL", "REPLY"]
+backchannel_max_words: 2
+backchannel_max_seconds: 1.0
+null_dropout_range: [0.1, 0.2]
+data_root: "data/"
+cache_root: "cache/"
+schema_version: "1.0.0"

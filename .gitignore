@@ -1,0 +1,14 @@
+data/
+cache/
+checkpoints/
+outputs/
+wandb/
+venv/
+__pycache__/
+*.pyc
+*.pt
+*.ckpt
+*.wav
+*.mp4
+.idea/
+.vscode/
