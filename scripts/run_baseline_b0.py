@@ -61,10 +61,17 @@ def main():
     model = get_model(cfg, DummyDataModule()).to(device).eval()
     model.WEG_type = "no"
     state = torch.load(diff_ckpt, map_location=device)["state_dict"]
-    missing, unexpected = model.load_state_dict(state, strict=False)
+    model_keys = set(model.state_dict().keys())
+    ckpt_keys = set(state.keys())
+    missing = sorted(model_keys - ckpt_keys)
+    unexpected = sorted(ckpt_keys - model_keys)
+    model.load_state_dict(state, strict=False)
     print(f"missing: {len(missing)}, unexpected: {len(unexpected)}", flush=True)
     print("missing sample:", missing[:5], flush=True)
-
+    print("unexpected sample:", unexpected[:5], flush=True)
+    print(f"missing: {len(missing)}, unexpected: {len(unexpected)}", flush=True)
+    print("missing sample:", missing[:5], flush=True)
+    print("unexpected sample:", unexpected[:5], flush=True)
     seamless_dir = "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_splits/improvised/dev"
     npz_files = sorted(glob.glob(f"{seamless_dir}/**/*.npz", recursive=True))[:10]
 
