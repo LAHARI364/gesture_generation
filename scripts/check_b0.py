@@ -14,7 +14,7 @@ from convofusion.models.get_model import get_model
 
 
 class DummyDataModule:
-    nfeats = 381
+    nfeats = 189
     njoints = 63
 
     def renorm2ori(self, x):
@@ -23,7 +23,9 @@ class DummyDataModule:
     def rep6d2joints(self, x):
         if x.ndim == 4:
             return x
-        B, T, _ = x.shape
+        B, T, D = x.shape
+        if D == 189:
+            return x.reshape(B, T, 63, 3)
         return x[:, :, 3:].reshape(B, T, 63, 6)[:, :, :, :3]
 
 
@@ -34,7 +36,7 @@ diff_ckpt = glob.glob(f"{CONVOFUSION_DIR}/experiments/convofusion/beatdndspk_joi
 cfg = OmegaConf.load(cfg_path)
 cfg.TRAIN.PRETRAINED_VAE = vae_ckpt
 cfg.TEST.CHECKPOINTS = diff_ckpt
-cfg.DATASET.NFEATS = 381
+cfg.DATASET.NFEATS = 189
 cfg.DATASET.NJOINTS = 63
 
 model = get_model(cfg, DummyDataModule()).eval()
@@ -57,8 +59,7 @@ mel = librosa.feature.melspectrogram(y=wav, sr=16000, n_mels=80).T[:128]
 if mel.shape[0] < 128:
     mel = np.pad(mel, ((0, 128 - mel.shape[0]), (0, 0)))
 
-motion_in = torch.zeros((1, 128, 381))
-motion_in[0, :, :189] = torch.from_numpy(kps.reshape(128, 189))
+motion_in = torch.from_numpy(kps.reshape(1, 128, 189)).float()
 
 batch = {
     "motion_spk": motion_in,

@@ -18,7 +18,7 @@ from convofusion.models.get_model import get_model
 
 
 class DummyDataModule:
-    nfeats = 381
+    nfeats = 189
     njoints = 63
 
     def renorm2ori(self, x):
@@ -27,7 +27,9 @@ class DummyDataModule:
     def rep6d2joints(self, x):
         if x.ndim == 4:
             return x
-        B, T, _ = x.shape
+        B, T, D = x.shape
+        if D == 189:
+            return x.reshape(B, T, 63, 3)
         return x[:, :, 3:].reshape(B, T, 63, 6)[:, :, :, :3]
 
 
@@ -52,7 +54,7 @@ def main():
     cfg = OmegaConf.load(cfg_path)
     cfg.TRAIN.PRETRAINED_VAE = vae_ckpt
     cfg.TEST.CHECKPOINTS = diff_ckpt
-    cfg.DATASET.NFEATS = 381
+    cfg.DATASET.NFEATS = 189
     cfg.DATASET.NJOINTS = 63
 
     model = get_model(cfg, DummyDataModule()).to(device).eval()
@@ -96,8 +98,7 @@ def main():
         if mel.shape[0] < 128:
             mel = np.pad(mel, ((0, 128 - mel.shape[0]), (0, 0)))
 
-        motion_in = torch.zeros((1, 128, 381), device=device)
-        motion_in[0, :, :189] = torch.from_numpy(kps.reshape(128, 189)).to(device)
+        motion_in = torch.from_numpy(kps.reshape(1, 128, 189)).float().to(device)
 
         batch = {
             "motion_spk": motion_in,
@@ -117,7 +118,9 @@ def main():
         pred_feats = out["m_rst"][0].detach().cpu().numpy()
         np.save(out_dir / f"clip_{idx:02d}_{Path(npz_path).stem}.npy", pred_feats)
 
-        if pred_feats.ndim == 2 and pred_feats.shape[-1] == 381:
+        if pred_feats.ndim == 2 and pred_feats.shape[-1] == 189:
+            pred_joints = pred_feats.reshape(pred_feats.shape[0], 63, 3)
+        elif pred_feats.ndim == 2 and pred_feats.shape[-1] == 381:
             pred_joints = pred_feats[:, 3:].reshape(pred_feats.shape[0], 63, 6)[:, :, :3]
         elif pred_feats.ndim == 3:
             pred_joints = pred_feats
