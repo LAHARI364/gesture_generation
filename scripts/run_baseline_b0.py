@@ -74,6 +74,17 @@ def main():
         if kps.shape[0] < 128:
             kps = np.pad(kps, ((0, 128 - kps.shape[0]), (0, 0), (0, 0)))
 
+        json_path = npz_path.replace(".npz", ".json")
+        if os.path.exists(json_path):
+            with open(json_path, "r", encoding="utf-8") as f:
+                meta = json.load(f)
+            transcript = (
+                " ".join([t.get("text", "") for t in meta.get("metadata:transcript", [])[:3]]).strip()
+                or "okay"
+            )
+        else:
+            transcript = "okay"
+
         wav_path = npz_path.replace(".npz", ".wav")
         if os.path.exists(wav_path):
             wav, _ = librosa.load(wav_path, sr=16000, duration=5.12)
@@ -93,24 +104,33 @@ def main():
             "motion_lsn": motion_in.clone(),
             "melspec_spk": torch.from_numpy(mel[None]).float().to(device),
             "melspec_lsn": torch.from_numpy(mel[None]).float().to(device),
-            "text_spk": ["okay"],
+            "text_spk": [transcript],
             "text_lsn": [""],
             "length": [128],
-            "active_passive_lsn": torch.zeros((1, 1), dtype=torch.long, device=device),            "lsn_id": [0],
+            "active_passive_lsn": torch.zeros((1, 1), dtype=torch.long, device=device),
+            "lsn_id": [0],
         }
 
         with torch.no_grad():
             out = model.test_diffusion_forward(batch, finetune_decoder=False, split="test")
 
-        pred = out["m_rst"][0].detach().cpu().numpy()
-        np.save(out_dir / f"clip_{idx:02d}_{Path(npz_path).stem}.npy", pred)
+        pred_feats = out["m_rst"][0].detach().cpu().numpy()
+        np.save(out_dir / f"clip_{idx:02d}_{Path(npz_path).stem}.npy", pred_feats)
 
-        gen_flat = pred.reshape(pred.shape[0], -1)
-        ref_flat = kps.reshape(kps.shape[0], -1)
+        if pred_feats.ndim == 2 and pred_feats.shape[-1] == 381:
+            pred_joints = pred_feats[:, 3:].reshape(pred_feats.shape[0], 63, 6)[:, :, :3]
+        elif pred_feats.ndim == 3:
+            pred_joints = pred_feats
+        else:
+            pred_joints = pred_feats.reshape(pred_feats.shape[0], -1, 3)
+
+        t_len = min(pred_joints.shape[0], kps.shape[0])
+        gen_flat = pred_joints[:t_len].reshape(t_len, -1)
+        ref_flat = kps[:t_len].reshape(t_len, -1)
         gen_all.append(gen_flat)
         ref_all.append(ref_flat)
 
-        vel = np.linalg.norm(np.diff(pred, axis=0), axis=-1).mean(axis=-1)
+        vel = np.linalg.norm(np.diff(pred_joints[:t_len], axis=0), axis=-1).mean(axis=-1)
         audio_env = np.mean(mel[: len(vel)], axis=-1)
         if np.std(vel) > 1e-8 and np.std(audio_env) > 1e-8:
             lse_c_scores.append(float(np.corrcoef(vel, audio_env)[0, 1]))
