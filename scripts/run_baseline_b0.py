@@ -98,7 +98,7 @@ def main():
         if mel.shape[0] < 128:
             mel = np.pad(mel, ((0, 128 - mel.shape[0]), (0, 0)))
 
-        motion_in = torch.from_numpy(kps.reshape(1, 128, 189)).float().to(device)
+        motion_in = torch.from_numpy(kps.reshape(128, 189)).float()[None].to(device)
 
         batch = {
             "motion_spk": motion_in,
