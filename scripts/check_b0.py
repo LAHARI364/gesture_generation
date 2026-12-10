@@ -59,7 +59,7 @@ mel = librosa.feature.melspectrogram(y=wav, sr=16000, n_mels=80).T[:128]
 if mel.shape[0] < 128:
     mel = np.pad(mel, ((0, 128 - mel.shape[0]), (0, 0)))
 
-motion_in = torch.from_numpy(kps.reshape(1, 128, 189)).float()
+motion_in = torch.from_numpy(kps.reshape(128, 189)).float()[None]
 
 batch = {
     "motion_spk": motion_in,
