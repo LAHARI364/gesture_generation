@@ -96,8 +96,7 @@ def main():
             "text_spk": ["okay"],
             "text_lsn": [""],
             "length": [128],
-            "active_passive_lsn": torch.zeros((1,), dtype=torch.long, device=device),
-            "lsn_id": [0],
+            "active_passive_lsn": torch.zeros((1, 1), dtype=torch.long, device=device),            "lsn_id": [0],
         }
 
         with torch.no_grad():

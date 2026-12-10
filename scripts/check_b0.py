@@ -68,7 +68,7 @@ batch = {
     "text_spk": ["okay"],
     "text_lsn": [""],
     "length": [128],
-    "active_passive_lsn": torch.zeros((1,), dtype=torch.long),
+    "active_passive_lsn": torch.zeros((1, 1), dtype=torch.long),
     "lsn_id": [0],
 }
 
