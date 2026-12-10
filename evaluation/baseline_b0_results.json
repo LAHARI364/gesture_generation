@@ -1,0 +1,7 @@
+{
+  "model": "baseline_b0_convofusion_zeroshot",
+  "num_clips": 10,
+  "FGD_ref": 57945001.1563,
+  "LSE_C_ref": -0.101,
+  "LSE_D_ref": 1.5059
+}
