@@ -8,6 +8,7 @@ import numpy as np
 import scipy.linalg
 import torch
 from omegaconf import OmegaConf
+from scipy.spatial.distance import pdist
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 CONVOFUSION_DIR = "/scratch/scratch26/24ec10047/gesture_project/baseline_convofusion"
@@ -60,7 +61,9 @@ def main():
     model = get_model(cfg, DummyDataModule()).to(device).eval()
     model.WEG_type = "no"
     state = torch.load(diff_ckpt, map_location=device)["state_dict"]
-    model.load_state_dict(state, strict=False)
+    missing, unexpected = model.load_state_dict(state, strict=False)
+    print(f"missing: {len(missing)}, unexpected: {len(unexpected)}", flush=True)
+    print("missing sample:", missing[:5], flush=True)
 
     seamless_dir = "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_splits/improvised/dev"
     npz_files = sorted(glob.glob(f"{seamless_dir}/**/*.npz", recursive=True))[:10]
@@ -147,7 +150,7 @@ def main():
     fgd_ref = compute_fgd(gen_cat, ref_cat)
     lse_c_ref = float(np.mean(lse_c_scores))
     clip_means = np.stack([g.mean(axis=0) for g in gen_all])
-    lse_d_ref = float(np.mean(scipy.linalg.pdist(clip_means))) if len(clip_means) > 1 else 0.0
+    lse_d_ref = float(np.mean(pdist(clip_means))) if len(clip_means) > 1 else 0.0
 
     results = {
         "model": "baseline_b0_convofusion_zeroshot",
