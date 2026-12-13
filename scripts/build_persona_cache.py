@@ -19,8 +19,8 @@ df = pd.read_csv(ASSETS / "participants.csv", dtype=str)
 n_total = len(df)
 for c in COLS:
     df[c] = pd.to_numeric(df[c], errors="coerce")  # 'Undisclosed' -> NaN
-df = df.dropna(subset=COLS)
-n_dup = df.participant_id.duplicated().sum()
+n_dup = df.duplicated(["vendor_id", "participant_id"]).sum()
+df = df.drop_duplicates(["vendor_id", "participant_id"])
 df = df.drop_duplicates("participant_id")
 print(f"rows: {n_total}, usable: {len(df)}, duplicate ids dropped: {n_dup}")
 print("raw range:", df[COLS].min().min(), df[COLS].max().max())
@@ -33,8 +33,9 @@ def card(vec):
 
 for _, r in df.iterrows():
     vec = [min(1.0, max(0.0, (float(r[c]) - 1) / 4)) for c in COLS]
-    rec = {"participant_id": r.participant_id, "vector": [round(v, 4) for v in vec],
+    key = f"V{str(r.vendor_id).zfill(2)}_{r.participant_id}"
+    rec = {"participant_id": key, "vector": [round(v, 4) for v in vec],
            "order": "OCEAN", "card": card(vec), "persona_source": "real"}
-    (OUT / f"{r.participant_id}.json").write_text(json.dumps(rec, indent=2))
+    (OUT / f"{key}.json").write_text(json.dumps(rec, indent=2))
 
 print("saved to", OUT)
