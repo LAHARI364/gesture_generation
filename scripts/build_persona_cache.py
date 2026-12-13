@@ -19,9 +19,9 @@ df = pd.read_csv(ASSETS / "participants.csv", dtype=str)
 n_total = len(df)
 for c in COLS:
     df[c] = pd.to_numeric(df[c], errors="coerce")  # 'Undisclosed' -> NaN
+df = df.dropna(subset=COLS)
 n_dup = df.duplicated(["vendor_id", "participant_id"]).sum()
 df = df.drop_duplicates(["vendor_id", "participant_id"])
-df = df.drop_duplicates("participant_id")
 print(f"rows: {n_total}, usable: {len(df)}, duplicate ids dropped: {n_dup}")
 print("raw range:", df[COLS].min().min(), df[COLS].max().max())
 
@@ -32,6 +32,7 @@ def card(vec):
            "This person has a balanced, middle-of-the-road personality."
 
 for _, r in df.iterrows():
+    assert all(pd.notna(r[c]) for c in COLS), r.participant_id
     vec = [min(1.0, max(0.0, (float(r[c]) - 1) / 4)) for c in COLS]
     key = f"V{str(r.vendor_id).zfill(2)}_{r.participant_id}"
     rec = {"participant_id": key, "vector": [round(v, 4) for v in vec],
