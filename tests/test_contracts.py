@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 from schemas.constants import ReplyMode
 from schemas.models import Persona, ReactionCard, ReplyPlan
-from run_pipeline import run_pipeline
+from persona_listener.run_pipeline import run_pipeline
 
 
 def test_persona_validation():
