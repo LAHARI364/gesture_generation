@@ -27,7 +27,10 @@ def words_in(meta, t0, t1):
     out = []
     for seg in meta.get("metadata:transcript", []):
         for w in seg.get("words", []):
-            if w.get("end", 0) > t0 and w.get("start", 0) < t1:
+            s, e = w.get("start"), w.get("end")
+            if s is None or e is None:
+                continue
+            if e > t0 and s < t1:
                 out.append(w)
     return out
 
