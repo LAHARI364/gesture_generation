@@ -12,6 +12,8 @@ from scipy.spatial.distance import pdist
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 CONVOFUSION_DIR = "/scratch/scratch26/24ec10047/gesture_project/baseline_convofusion"
+sys.path.insert(0, str(REPO_DIR))
+from utils.transcript import baseline_text
 sys.path.insert(0, CONVOFUSION_DIR)
 os.chdir(CONVOFUSION_DIR)
 
@@ -87,15 +89,8 @@ def main():
             kps = np.pad(kps, ((0, 128 - kps.shape[0]), (0, 0), (0, 0)))
 
         json_path = npz_path.replace(".npz", ".json")
-        if os.path.exists(json_path):
-            with open(json_path, "r", encoding="utf-8") as f:
-                meta = json.load(f)
-            transcript = (
-                " ".join([t.get("text", "") for t in meta.get("metadata:transcript", [])[:3]]).strip()
-                or "okay"
-            )
-        else:
-            transcript = "okay"
+        with open(json_path, "r", encoding="utf-8") as f:
+            transcript = baseline_text(json.load(f), duration=5.12)
 
         wav_path = npz_path.replace(".npz", ".wav")
         if os.path.exists(wav_path):
