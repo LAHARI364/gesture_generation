@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "categories": [
+    "neutral",
+    "happy",
+    "sad",
+    "surprised",
+    "angry",
+    "fearful",
+    "disgusted",
+    "concern",
+    "amusement",
+    "empathy"
+  ],
+  "emotion_mapping": {
+    "Anger": "angry",
+    "Contempt": null,
+    "Disgust": "disgusted",
+    "Fear": "fearful",
+    "Happiness": "happy",
+    "Neutral": "neutral",
+    "Sadness": "sad",
+    "Surprise": "surprised"
+  },
+  "human_evidence_required": [
+    "concern",
+    "amusement",
+    "empathy"
+  ],
+  "source_priority": [
+    "1p_internal_state",
+    "3p_internal_state",
+    "human_visual",
+    "weak_emotion"
+  ],
+  "window_seconds": 4.0,
+  "preserve_annotation_disagreement": true,
+  "preserve_original_split": true,
+  "mask_unknown_labels": true,
+  "use_listener_features_as_targets_only": true
+}
