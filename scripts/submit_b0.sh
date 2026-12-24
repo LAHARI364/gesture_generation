@@ -4,7 +4,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
-#SBATCH --time=00:20:00
+#SBATCH --time=00:25:00
 #SBATCH --output=slurm_logs/baseline_b0_%j.out
 #SBATCH --error=slurm_logs/baseline_b0_%j.err
 
@@ -14,4 +14,10 @@ export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 
 source /scratch/scratch26/24ec10047/gesture_project/venvs/convofusion/bin/activate
-python -u /scratch/scratch26/24ec10047/gesture_project/gesture_generation/scripts/run_baseline_b0.py
+VERSION_TXT="${TRACK_A_VERSION:-/scratch/scratch26/24ec10047/gesture_project/storage/cache/VERSION.txt}"
+
+if [ -f "$VERSION_TXT" ]; then
+  python -u /scratch/scratch26/24ec10047/gesture_project/gesture_generation/scripts/run_baseline_b0.py --version "$VERSION_TXT"
+else
+  python -u /scratch/scratch26/24ec10047/gesture_project/gesture_generation/scripts/run_baseline_b0.py
+fi

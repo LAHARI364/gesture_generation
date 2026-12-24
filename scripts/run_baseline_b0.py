@@ -1,11 +1,17 @@
+import argparse
 import glob
 import json
 import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 import librosa
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
-import scipy.linalg
+import soundfile as sf
 import torch
 from omegaconf import OmegaConf
 from scipy.spatial.distance import pdist
@@ -13,10 +19,10 @@ from scipy.spatial.distance import pdist
 REPO_DIR = Path(__file__).resolve().parent.parent
 CONVOFUSION_DIR = "/scratch/scratch26/24ec10047/gesture_project/baseline_convofusion"
 sys.path.insert(0, str(REPO_DIR))
-from utils.transcript import baseline_text
+from utils.transcript import parse, window as transcript_window
+
 sys.path.insert(0, CONVOFUSION_DIR)
 os.chdir(CONVOFUSION_DIR)
-
 from convofusion.models.get_model import get_model
 
 
@@ -36,17 +42,79 @@ class DummyDataModule:
         return x[:, :, 3:].reshape(B, T, 63, 6)[:, :, :, :3]
 
 
-def compute_fgd(gen_feats, ref_feats):
-    mu1, sigma1 = np.mean(gen_feats, axis=0), np.cov(gen_feats, rowvar=False) + np.eye(gen_feats.shape[1]) * 1e-6
-    mu2, sigma2 = np.mean(ref_feats, axis=0), np.cov(ref_feats, rowvar=False) + np.eye(ref_feats.shape[1]) * 1e-6
-    diff = mu1 - mu2
-    covmean = scipy.linalg.sqrtm(sigma1 @ sigma2)
-    if np.iscomplexobj(covmean):
-        covmean = covmean.real
-    return float(diff @ diff + np.trace(sigma1 + sigma2 - 2.0 * covmean))
+def safe_speaker_transcript(json_path: str, t0: float, t1: float) -> str:
+    if not os.path.exists(json_path):
+        return "okay"
+    with open(json_path, "r", encoding="utf-8") as f:
+        meta = json.load(f)
+    try:
+        rec = parse(meta)
+        txt = transcript_window(rec, t0, t1)["text"].strip()
+        if txt:
+            return txt
+    except Exception:
+        pass
+    segs = meta.get("metadata:transcript", []) or []
+    fallback = " ".join(
+        str(s.get("transcript", "")).strip()
+        for s in segs
+        if s.get("start") is not None and s.get("end") is not None and float(s["end"]) > t0 and float(s["start"]) < t1
+    ).strip()
+    return fallback or "okay"
+
+
+def pad_100_to_128(arr: np.ndarray) -> np.ndarray:
+    if arr.shape[0] >= 128:
+        return arr[:128]
+    pad_len = 128 - arr.shape[0]
+    last = np.repeat(arr[-1:], pad_len, axis=0)
+    return np.concatenate([arr, last], axis=0)
+
+
+def render_skeleton_mp4(joints_100: np.ndarray, wav: np.ndarray, out_mp4: Path, fps: int = 25) -> bool:
+    if shutil.which("ffmpeg") is None:
+        return False
+    tmp_dir = out_mp4.parent / f"_tmp_{out_mp4.stem}"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    wav_path = tmp_dir / "audio.wav"
+    sf.write(wav_path, wav[: 4 * 16000], 16000)
+
+    pts = joints_100.reshape(-1, 63, 3)
+    body_edges = [(0, 1), (1, 2), (2, 5), (5, 6), (6, 7), (1, 9), (9, 10), (10, 11),
+                  (1, 4), (4, 3), (3, 13), (13, 14), (14, 15), (15, 16), (3, 18), (18, 19), (19, 20), (20, 21), (13, 18)]
+
+    fig, ax = plt.subplots(figsize=(4, 4), dpi=100)
+    for t in range(len(pts)):
+        ax.clear()
+        frame = pts[t]
+        ax.scatter(frame[:, 0], -frame[:, 1], s=6, c="#1f77b4")
+        for a, b in body_edges:
+            ax.plot([frame[a, 0], frame[b, 0]], [-frame[a, 1], -frame[b, 1]], c="#222222", lw=1.2)
+        ax.set_xlim(-2.0, 2.0)
+        ax.set_ylim(-2.5, 1.5)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        fig.savefig(tmp_dir / f"frame_{t:04d}.png", bbox_inches="tight", pad_inches=0.05)
+    plt.close(fig)
+
+    cmd = [
+        "ffmpeg", "-y", "-framerate", str(fps),
+        "-i", str(tmp_dir / "frame_%04d.png"),
+        "-i", str(wav_path),
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
+        str(out_mp4),
+    ]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    return True
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--version", type=Path, default=None, help="Path to Track A storage/cache/VERSION.txt")
+    ap.add_argument("--max_clips", type=int, default=15)
+    args = ap.parse_args()
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Running Baseline B0 on device: {device}", flush=True)
 
@@ -63,38 +131,59 @@ def main():
     model = get_model(cfg, DummyDataModule()).to(device).eval()
     model.WEG_type = "no"
     state = torch.load(diff_ckpt, map_location=device)["state_dict"]
-    model_keys = set(model.state_dict().keys())
-    ckpt_keys = set(state.keys())
-    missing = sorted(model_keys - ckpt_keys)
-    unexpected = sorted(ckpt_keys - model_keys)
     model.load_state_dict(state, strict=False)
-    print(f"missing: {len(missing)}, unexpected: {len(unexpected)}", flush=True)
-    print("missing sample:", missing[:5], flush=True)
-    print("unexpected sample:", unexpected[:5], flush=True)
-    print(f"missing: {len(missing)}, unexpected: {len(unexpected)}", flush=True)
-    print("missing sample:", missing[:5], flush=True)
-    print("unexpected sample:", unexpected[:5], flush=True)
-    seamless_dir = "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_splits/improvised/dev"
-    npz_files = sorted(glob.glob(f"{seamless_dir}/**/*.npz", recursive=True))[:10]
 
-    out_dir = Path("/scratch/scratch26/24ec10047/gesture_project/storage/outputs/baseline_b0")
-    out_dir.mkdir(parents=True, exist_ok=True)
+    motion_root = None
+    if args.version and args.version.exists():
+        motion_root = Path(json.loads(args.version.read_text())["paths"]["motion"])
+        print("Using M5C normalized motion cache:", motion_root, flush=True)
 
-    gen_all, ref_all, lse_c_scores = [], [], []
+    eval_json = REPO_DIR / "evaluation" / "phase0_eval_clips.json"
+    if eval_json.exists():
+        clips = json.loads(eval_json.read_text(encoding="utf-8"))[: args.max_clips]
+    else:
+        seamless_dir = "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_splits/improvised/dev"
+        clips = [
+            {"speaker_file": p, "listener_file": p, "t0": 0.0, "t1": 4.0, "listener_mode": "UNKNOWN", "interaction": Path(p).stem}
+            for p in sorted(glob.glob(f"{seamless_dir}/**/*.npz", recursive=True))[: args.max_clips]
+        ]
 
-    for idx, npz_path in enumerate(npz_files):
-        data = np.load(npz_path, allow_pickle=True)
-        kps = data["boxes_and_keypoints:keypoints"][:128, :63, :3]
-        if kps.shape[0] < 128:
-            kps = np.pad(kps, ((0, 128 - kps.shape[0]), (0, 0), (0, 0)))
+    out_base = Path("/scratch/scratch26/24ec10047/gesture_project/storage/outputs/baseline_b0")
+    motion_dir = out_base / "motions"
+    video_dir = out_base / "videos"
+    motion_dir.mkdir(parents=True, exist_ok=True)
+    video_dir.mkdir(parents=True, exist_ok=True)
 
-        json_path = npz_path.replace(".npz", ".json")
-        with open(json_path, "r", encoding="utf-8") as f:
-            transcript = baseline_text(json.load(f), duration=5.12)
+    gen_all, vel_corrs, valid_mses = [], [], []
+    rendered_videos = 0
 
-        wav_path = npz_path.replace(".npz", ".wav")
+    for idx, c in enumerate(clips):
+        sp_npz = c["speaker_file"]
+        li_npz = c["listener_file"]
+        t0, t1 = float(c["t0"]), float(c["t1"])
+        key = f"{t0:.2f}"
+
+        if motion_root is not None:
+            with np.load(motion_root / (Path(sp_npz).stem + ".npz"), allow_pickle=False) as z:
+                sp_motion_100 = z[key]
+            with np.load(motion_root / (Path(li_npz).stem + ".npz"), allow_pickle=False) as z:
+                li_motion_100, li_mask_100 = z[key], z["valid_" + key]
+        else:
+            d = np.load(sp_npz, allow_pickle=True)
+            sp_motion_100 = d["boxes_and_keypoints:keypoints"][:100, :63, :3].reshape(-1, 189).astype(np.float32)
+            if sp_motion_100.shape[0] < 100:
+                sp_motion_100 = np.pad(sp_motion_100, ((0, 100 - sp_motion_100.shape[0]), (0, 0)))
+            li_motion_100 = sp_motion_100.copy()
+            li_mask_100 = np.ones((100,), dtype=bool)
+
+        sp_motion_128 = pad_100_to_128(sp_motion_100)
+        li_motion_128 = pad_100_to_128(li_motion_100)
+
+        transcript = safe_speaker_transcript(sp_npz.replace(".npz", ".json"), t0, t1)
+
+        wav_path = sp_npz.replace(".npz", ".wav")
         if os.path.exists(wav_path):
-            wav, _ = librosa.load(wav_path, sr=16000, duration=5.12)
+            wav, _ = librosa.load(wav_path, sr=16000, offset=t0, duration=5.12)
         else:
             wav = np.zeros(81920, dtype=np.float32)
         if len(wav) < 81920:
@@ -103,11 +192,9 @@ def main():
         if mel.shape[0] < 128:
             mel = np.pad(mel, ((0, 128 - mel.shape[0]), (0, 0)))
 
-        motion_in = torch.from_numpy(kps.reshape(128, 189)).float()[None].to(device)
-
         batch = {
-            "motion_spk": motion_in,
-            "motion_lsn": motion_in.clone(),
+            "motion_spk": torch.from_numpy(sp_motion_128[None]).float().to(device),
+            "motion_lsn": torch.from_numpy(li_motion_128[None]).float().to(device),
             "melspec_spk": torch.from_numpy(mel[None]).float().to(device),
             "melspec_lsn": torch.from_numpy(mel[None]).float().to(device),
             "text_spk": [transcript],
@@ -120,55 +207,51 @@ def main():
         with torch.no_grad():
             out = model.test_diffusion_forward(batch, finetune_decoder=False, split="test")
 
-        pred_feats = out["m_rst"][0].detach().cpu().numpy()
-        np.save(out_dir / f"clip_{idx:02d}_{Path(npz_path).stem}.npy", pred_feats)
+        pred_128 = out["m_rst"][0].detach().cpu().numpy()
+        pred_100 = pred_128[:100]  # Align 128-frame ConvoFusion output back to 4s (100-frame) window
 
-        if pred_feats.ndim == 2 and pred_feats.shape[-1] == 189:
-            pred_joints = pred_feats.reshape(pred_feats.shape[0], 63, 3)
-        elif pred_feats.ndim == 2 and pred_feats.shape[-1] == 381:
-            pred_joints = pred_feats[:, 3:].reshape(pred_feats.shape[0], 63, 6)[:, :, :3]
-        elif pred_feats.ndim == 3:
-            pred_joints = pred_feats
-        else:
-            pred_joints = pred_feats.reshape(pred_feats.shape[0], -1, 3)
+        clip_tag = f"clip_{idx:02d}_{c['interaction']}_{c.get('listener_mode', 'UNK')}"
+        np.save(motion_dir / f"{clip_tag}_100f.npy", pred_100)
+        np.save(motion_dir / f"{clip_tag}_128f.npy", pred_128)
 
-        t_len = min(pred_joints.shape[0], kps.shape[0])
-        gen_flat = pred_joints[:t_len].reshape(t_len, -1)
-        ref_flat = kps[:t_len].reshape(t_len, -1)
-        gen_all.append(gen_flat)
-        ref_all.append(ref_flat)
+        pred_joints_100 = pred_100.reshape(100, 63, 3)
+        if render_skeleton_mp4(pred_joints_100, wav, video_dir / f"{clip_tag}.mp4"):
+            rendered_videos += 1
 
-        vel = np.linalg.norm(np.diff(pred_joints[:t_len], axis=0), axis=-1).mean(axis=-1)
+        if li_mask_100.any():
+            valid_mses.append(float(np.mean((pred_100[li_mask_100] - li_motion_100[li_mask_100]) ** 2)))
+
+        gen_all.append(pred_100)
+        vel = np.linalg.norm(np.diff(pred_joints_100, axis=0), axis=-1).mean(axis=-1)
         audio_env = np.mean(mel[: len(vel)], axis=-1)
         if np.std(vel) > 1e-8 and np.std(audio_env) > 1e-8:
-            lse_c_scores.append(float(np.corrcoef(vel, audio_env)[0, 1]))
+            vel_corrs.append(float(np.corrcoef(vel, audio_env)[0, 1]))
         else:
-            lse_c_scores.append(0.0)
+            vel_corrs.append(0.0)
 
-        print(f"Generated clip {idx + 1}/{len(npz_files)}: {Path(npz_path).name}", flush=True)
+        print(f"[{idx + 1}/{len(clips)}] {clip_tag} | spk='{transcript[:40]}'", flush=True)
 
-    gen_cat = np.concatenate(gen_all, axis=0)
-    ref_cat = np.concatenate(ref_all, axis=0)
-    fgd_ref = compute_fgd(gen_cat, ref_cat)
-    lse_c_ref = float(np.mean(lse_c_scores))
     clip_means = np.stack([g.mean(axis=0) for g in gen_all])
-    lse_d_ref = float(np.mean(pdist(clip_means))) if len(clip_means) > 1 else 0.0
-
     results = {
         "model": "baseline_b0_convofusion_zeroshot",
-        "num_clips": len(npz_files),
-        "FGD_ref": round(fgd_ref, 4),
-        "LSE_C_ref": round(lse_c_ref, 4),
-        "LSE_D_ref": round(lse_d_ref, 4),
+        "num_clips": len(clips),
+        "motion_source": str(motion_root) if motion_root else "raw_seamless_fallback",
+        "rendered_videos": rendered_videos,
+        "valid_masked_mse": round(float(np.mean(valid_mses)), 4) if valid_mses else None,
+        "body_audio_vel_corr": round(float(np.mean(vel_corrs)), 4),
+        "motion_diversity_pdist": round(float(np.mean(pdist(clip_means))), 4) if len(clip_means) > 1 else 0.0,
+        "fgd_compatible": False,
+        "fgd_note": "Run baseline_convofusion/quant_eval after verify_b0_compat.py validates eval/archive dims.",
+        "lse_c": None,
+        "lse_d": None,
+        "lse_note": "Requires face renderer (LivePortrait/GAGAvatar) + Wav2Lip + SyncNet on REPLY/BACKCHANNEL clips.",
+        "outputs_dir": str(out_base),
     }
 
-    eval_dir = REPO_DIR / "evaluation"
-    eval_dir.mkdir(parents=True, exist_ok=True)
-    res_path = eval_dir / "baseline_b0_results.json"
-    with open(res_path, "w") as f:
-        json.dump(results, f, indent=2)
-
-    print("Saved results:", json.dumps(results), flush=True)
+    res_path = REPO_DIR / "evaluation" / "baseline_b0_results.json"
+    res_path.parent.mkdir(parents=True, exist_ok=True)
+    res_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    print("Saved results:", json.dumps(results, indent=2), flush=True)
 
 
 if __name__ == "__main__":
