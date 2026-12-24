@@ -12,9 +12,10 @@ module load compiler/cuda/12.2
 export LD_LIBRARY_PATH="/scratch/scratch26/24ec10047/gesture_project/libs:/home/apps/opt/lib64:/home/apps/opt/lib:$LD_LIBRARY_PATH"
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
+export FFMPEG_BIN="/home/apps/DL-CondaPy3.7-new/bin/ffmpeg"
 
 source /scratch/scratch26/24ec10047/gesture_project/venvs/convofusion/bin/activate
-VERSION_TXT="${TRACK_A_VERSION:-/scratch/scratch26/24ec10047/gesture_project/storage/cache/VERSION.txt}"
+VERSION_TXT="${TRACK_A_VERSION:-/scratch/scratch26/24na10055/gesture_project/storage/cache/VERSION.txt}"
 
 if [ -f "$VERSION_TXT" ]; then
   python -u /scratch/scratch26/24ec10047/gesture_project/gesture_generation/scripts/run_baseline_b0.py --version "$VERSION_TXT"

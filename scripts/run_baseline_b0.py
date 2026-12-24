@@ -11,6 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import scipy.linalg
 import soundfile as sf
 import torch
 from omegaconf import OmegaConf
@@ -22,8 +23,10 @@ sys.path.insert(0, str(REPO_DIR))
 from utils.transcript import parse, window as transcript_window
 
 sys.path.insert(0, CONVOFUSION_DIR)
+sys.path.insert(0, str(Path(CONVOFUSION_DIR) / "quant_eval"))
 os.chdir(CONVOFUSION_DIR)
 from convofusion.models.get_model import get_model
+from motion_autoencoder import HalfEmbeddingNet
 
 
 class DummyDataModule:
@@ -72,7 +75,8 @@ def pad_100_to_128(arr: np.ndarray) -> np.ndarray:
 
 
 def render_skeleton_mp4(joints_100: np.ndarray, wav: np.ndarray, out_mp4: Path, fps: int = 25) -> bool:
-    if shutil.which("ffmpeg") is None:
+    ffmpeg_bin = os.environ.get("FFMPEG_BIN") or shutil.which("ffmpeg")
+    if not ffmpeg_bin or not os.path.exists(ffmpeg_bin):
         return False
     tmp_dir = out_mp4.parent / f"_tmp_{out_mp4.stem}"
     tmp_dir.mkdir(parents=True, exist_ok=True)
@@ -80,16 +84,19 @@ def render_skeleton_mp4(joints_100: np.ndarray, wav: np.ndarray, out_mp4: Path, 
     sf.write(wav_path, wav[: 4 * 16000], 16000)
 
     pts = joints_100.reshape(-1, 63, 3)
-    body_edges = [(0, 1), (1, 2), (2, 5), (5, 6), (6, 7), (1, 9), (9, 10), (10, 11),
-                  (1, 4), (4, 3), (3, 13), (13, 14), (14, 15), (15, 16), (3, 18), (18, 19), (19, 20), (20, 21), (13, 18)]
+    body_edges = [
+        (0, 1), (1, 2), (2, 5), (5, 6), (6, 7), (1, 9), (9, 10), (10, 11),
+        (1, 4), (4, 3), (3, 13), (13, 14), (14, 15), (15, 16),
+        (3, 18), (18, 19), (19, 20), (20, 21), (13, 18),
+    ]
 
     fig, ax = plt.subplots(figsize=(4, 4), dpi=100)
     for t in range(len(pts)):
         ax.clear()
         frame = pts[t]
-        ax.scatter(frame[:, 0], -frame[:, 1], s=6, c="#1f77b4")
+        ax.scatter(frame[:, 0], frame[:, 1], s=6, c="#1f77b4")
         for a, b in body_edges:
-            ax.plot([frame[a, 0], frame[b, 0]], [-frame[a, 1], -frame[b, 1]], c="#222222", lw=1.2)
+            ax.plot([frame[a, 0], frame[b, 0]], [frame[a, 1], frame[b, 1]], c="#222222", lw=1.2)
         ax.set_xlim(-2.0, 2.0)
         ax.set_ylim(-2.5, 1.5)
         ax.set_aspect("equal")
@@ -98,7 +105,7 @@ def render_skeleton_mp4(joints_100: np.ndarray, wav: np.ndarray, out_mp4: Path, 
     plt.close(fig)
 
     cmd = [
-        "ffmpeg", "-y", "-framerate", str(fps),
+        ffmpeg_bin, "-y", "-framerate", str(fps),
         "-i", str(tmp_dir / "frame_%04d.png"),
         "-i", str(wav_path),
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
@@ -107,6 +114,35 @@ def render_skeleton_mp4(joints_100: np.ndarray, wav: np.ndarray, out_mp4: Path, 
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     shutil.rmtree(tmp_dir, ignore_errors=True)
     return True
+
+
+def frechet_distance(feats_a: np.ndarray, feats_b: np.ndarray) -> float:
+    mu1, mu2 = np.mean(feats_a, axis=0), np.mean(feats_b, axis=0)
+    sigma1 = np.cov(feats_a, rowvar=False) + np.eye(feats_a.shape[1]) * 1e-6
+    sigma2 = np.cov(feats_b, rowvar=False) + np.eye(feats_b.shape[1]) * 1e-6
+    covmean = scipy.linalg.sqrtm(sigma1 @ sigma2)
+    if np.iscomplexobj(covmean):
+        covmean = covmean.real
+    diff = mu1 - mu2
+    return float(diff @ diff + np.trace(sigma1 + sigma2 - 2.0 * covmean))
+
+
+def compute_fidnet_fgd(pred_128_list, gt_128_list, device):
+    fid_path = Path(CONVOFUSION_DIR) / "experiments" / "eval" / "fid_eval.zip"
+    if not fid_path.exists():
+        return None, "fid_eval.zip not found"
+    ckpt = torch.load(fid_path, map_location=device)
+    state = {k.replace("module.", ""): v for k, v in ckpt["model_state"].items()}
+    fid_net = HalfEmbeddingNet(pose_length=128, pose_dim=189, feature_length=300).to(device).eval()
+    fid_net.load_state_dict(state, strict=True)
+
+    # dyadic_eval.py expects 1x metre scale (without dataset.py's *3 factor)
+    pred_t = torch.from_numpy(np.stack(pred_128_list) / 3.0).float().to(device)
+    gt_t = torch.from_numpy(np.stack(gt_128_list) / 3.0).float().to(device)
+    with torch.no_grad():
+        pred_emb = fid_net(pred_t).detach().cpu().numpy()
+        gt_emb = fid_net(gt_t).detach().cpu().numpy()
+    return round(frechet_distance(pred_emb, gt_emb), 4), "HalfEmbeddingNet loaded strict=True (note: low sample count N < 300)"
 
 
 def main():
@@ -154,7 +190,7 @@ def main():
     motion_dir.mkdir(parents=True, exist_ok=True)
     video_dir.mkdir(parents=True, exist_ok=True)
 
-    gen_all, vel_corrs, valid_mses = [], [], []
+    gen_all, pred_128_all, gt_128_all, vel_corrs, valid_mses = [], [], [], [], []
     rendered_videos = 0
 
     for idx, c in enumerate(clips):
@@ -208,7 +244,7 @@ def main():
             out = model.test_diffusion_forward(batch, finetune_decoder=False, split="test")
 
         pred_128 = out["m_rst"][0].detach().cpu().numpy()
-        pred_100 = pred_128[:100]  # Align 128-frame ConvoFusion output back to 4s (100-frame) window
+        pred_100 = pred_128[:100]
 
         clip_tag = f"clip_{idx:02d}_{c['interaction']}_{c.get('listener_mode', 'UNK')}"
         np.save(motion_dir / f"{clip_tag}_100f.npy", pred_100)
@@ -222,6 +258,9 @@ def main():
             valid_mses.append(float(np.mean((pred_100[li_mask_100] - li_motion_100[li_mask_100]) ** 2)))
 
         gen_all.append(pred_100)
+        pred_128_all.append(pred_128)
+        gt_128_all.append(li_motion_128)
+
         vel = np.linalg.norm(np.diff(pred_joints_100, axis=0), axis=-1).mean(axis=-1)
         audio_env = np.mean(mel[: len(vel)], axis=-1)
         if np.std(vel) > 1e-8 and np.std(audio_env) > 1e-8:
@@ -230,6 +269,13 @@ def main():
             vel_corrs.append(0.0)
 
         print(f"[{idx + 1}/{len(clips)}] {clip_tag} | spk='{transcript[:40]}'", flush=True)
+
+    fgd_score, fgd_note = (None, "No M5C ground truth")
+    if motion_root is not None:
+        try:
+            fgd_score, fgd_note = compute_fidnet_fgd(pred_128_all, gt_128_all, device)
+        except Exception as exc:
+            fgd_note = f"FIDNet error: {exc}"
 
     clip_means = np.stack([g.mean(axis=0) for g in gen_all])
     results = {
@@ -240,8 +286,9 @@ def main():
         "valid_masked_mse": round(float(np.mean(valid_mses)), 4) if valid_mses else None,
         "body_audio_vel_corr": round(float(np.mean(vel_corrs)), 4),
         "motion_diversity_pdist": round(float(np.mean(pdist(clip_means))), 4) if len(clip_means) > 1 else 0.0,
-        "fgd_compatible": False,
-        "fgd_note": "Run baseline_convofusion/quant_eval after verify_b0_compat.py validates eval/archive dims.",
+        "fgd_fidnet_preliminary": fgd_score,
+        "fgd_compatible": fgd_score is not None,
+        "fgd_note": fgd_note,
         "lse_c": None,
         "lse_d": None,
         "lse_note": "Requires face renderer (LivePortrait/GAGAvatar) + Wav2Lip + SyncNet on REPLY/BACKCHANNEL clips.",
