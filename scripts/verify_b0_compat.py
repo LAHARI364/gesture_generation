@@ -1,9 +1,7 @@
 import glob
-import json
 import os
 import sys
 from pathlib import Path
-import numpy as np
 import torch
 from omegaconf import OmegaConf
 
@@ -32,7 +30,7 @@ class DummyDataModule:
 
 def inspect_ckpt(name, path):
     ckpt = torch.load(path, map_location="cpu")
-    sd = ckpt.get("state_dict", ckpt)
+    sd = ckpt.get("state_dict", ckpt) if isinstance(ckpt, dict) else {}
     print(f"\n=== {name}: {Path(path).name} ===")
     print("Top-level keys:", list(ckpt.keys())[:10] if isinstance(ckpt, dict) else type(ckpt))
     print("Total tensors:", len(sd))
@@ -49,8 +47,9 @@ def main():
 
     cfg = OmegaConf.load(cfg_path)
     print("=== Original ConvoFusion Config ===")
-    print("model_type:", cfg.model.model_type, "| condition:", cfg.model.condition, "| vae_type:", cfg.model.vae_type)
-    print("DATASET.NFEATS:", cfg.DATASET.get("NFEATS"), "| DATASET.NJOINTS:", cfg.DATASET.get("NJOINTS"))
+    print("model keys:", list(cfg.model.keys()))
+    print("model_type:", cfg.model.get("model_type"), "| condition:", cfg.model.get("condition"))
+    print("DATASET keys:", {k: cfg.DATASET.get(k) for k in ("NFEATS", "NJOINTS", "FPS") if k in cfg.DATASET})
 
     cfg.TRAIN.PRETRAINED_VAE = vae_ckpt
     cfg.TEST.CHECKPOINTS = diff_ckpt
