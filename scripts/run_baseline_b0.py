@@ -108,7 +108,8 @@ def render_skeleton_mp4(joints_100: np.ndarray, wav: np.ndarray, out_mp4: Path, 
         ffmpeg_bin, "-y", "-framerate", str(fps),
         "-i", str(tmp_dir / "frame_%04d.png"),
         "-i", str(wav_path),
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
+        "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+        "-c:v", "mpeg4", "-q:v", "5", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
         str(out_mp4),
     ]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
