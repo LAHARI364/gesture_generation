@@ -1,0 +1,167 @@
+[
+  {
+    "interaction": "V00_0349_00000386",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0349_I00000386_P0468.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0020/V00_S0349_I00000386_P0139.npz",
+    "speaker_pkey": "V00_0468",
+    "listener_pkey": "V00_0139",
+    "t0": 112.0,
+    "t1": 116.0,
+    "fps": 30.0,
+    "listener_mode": "REPLY"
+  },
+  {
+    "interaction": "V00_0349_00000386",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0349_I00000386_P0468.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0020/V00_S0349_I00000386_P0139.npz",
+    "speaker_pkey": "V00_0468",
+    "listener_pkey": "V00_0139",
+    "t0": 116.0,
+    "t1": 120.0,
+    "fps": 30.0,
+    "listener_mode": "REPLY"
+  },
+  {
+    "interaction": "V00_0349_00000386",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0349_I00000386_P0468.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0020/V00_S0349_I00000386_P0139.npz",
+    "speaker_pkey": "V00_0468",
+    "listener_pkey": "V00_0139",
+    "t0": 120.0,
+    "t1": 124.0,
+    "fps": 30.0,
+    "listener_mode": "REPLY"
+  },
+  {
+    "interaction": "V00_0373_00000373",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0373_I00000373_P0336.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0016/V00_S0373_I00000373_P0496.npz",
+    "speaker_pkey": "V00_0336",
+    "listener_pkey": "V00_0496",
+    "t0": 4.0,
+    "t1": 8.0,
+    "fps": 30.0,
+    "listener_mode": "REPLY"
+  },
+  {
+    "interaction": "V00_0373_00000373",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0373_I00000373_P0336.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0016/V00_S0373_I00000373_P0496.npz",
+    "speaker_pkey": "V00_0336",
+    "listener_pkey": "V00_0496",
+    "t0": 24.0,
+    "t1": 28.0,
+    "fps": 30.0,
+    "listener_mode": "REPLY"
+  },
+  {
+    "interaction": "V00_0361_00000135",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0361_I00000135_P0298.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0044/V00_S0361_I00000135_P0377.npz",
+    "speaker_pkey": "V00_0298",
+    "listener_pkey": "V00_0377",
+    "t0": 60.0,
+    "t1": 64.0,
+    "fps": 30.0,
+    "listener_mode": "BACKCHANNEL"
+  },
+  {
+    "interaction": "V00_0361_00000135",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0361_I00000135_P0298.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0044/V00_S0361_I00000135_P0377.npz",
+    "speaker_pkey": "V00_0298",
+    "listener_pkey": "V00_0377",
+    "t0": 92.0,
+    "t1": 96.0,
+    "fps": 30.0,
+    "listener_mode": "BACKCHANNEL"
+  },
+  {
+    "interaction": "V00_0361_00000135",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0361_I00000135_P0298.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0044/V00_S0361_I00000135_P0377.npz",
+    "speaker_pkey": "V00_0298",
+    "listener_pkey": "V00_0377",
+    "t0": 112.0,
+    "t1": 116.0,
+    "fps": 30.0,
+    "listener_mode": "BACKCHANNEL"
+  },
+  {
+    "interaction": "V00_0361_00000135",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0361_I00000135_P0298.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0044/V00_S0361_I00000135_P0377.npz",
+    "speaker_pkey": "V00_0298",
+    "listener_pkey": "V00_0377",
+    "t0": 132.0,
+    "t1": 136.0,
+    "fps": 30.0,
+    "listener_mode": "BACKCHANNEL"
+  },
+  {
+    "interaction": "V00_0361_00000135",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0361_I00000135_P0298.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0044/V00_S0361_I00000135_P0377.npz",
+    "speaker_pkey": "V00_0298",
+    "listener_pkey": "V00_0377",
+    "t0": 164.0,
+    "t1": 168.0,
+    "fps": 30.0,
+    "listener_mode": "BACKCHANNEL"
+  },
+  {
+    "interaction": "V00_0349_00000386",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0349_I00000386_P0468.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0020/V00_S0349_I00000386_P0139.npz",
+    "speaker_pkey": "V00_0468",
+    "listener_pkey": "V00_0139",
+    "t0": 76.0,
+    "t1": 80.0,
+    "fps": 30.0,
+    "listener_mode": "SILENT"
+  },
+  {
+    "interaction": "V00_0349_00000386",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0349_I00000386_P0468.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0020/V00_S0349_I00000386_P0139.npz",
+    "speaker_pkey": "V00_0468",
+    "listener_pkey": "V00_0139",
+    "t0": 100.0,
+    "t1": 104.0,
+    "fps": 30.0,
+    "listener_mode": "SILENT"
+  },
+  {
+    "interaction": "V00_0361_00000135",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0361_I00000135_P0298.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0044/V00_S0361_I00000135_P0377.npz",
+    "speaker_pkey": "V00_0298",
+    "listener_pkey": "V00_0377",
+    "t0": 152.0,
+    "t1": 156.0,
+    "fps": 30.0,
+    "listener_mode": "SILENT"
+  },
+  {
+    "interaction": "V00_0361_00000135",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0361_I00000135_P0298.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0044/V00_S0361_I00000135_P0377.npz",
+    "speaker_pkey": "V00_0298",
+    "listener_pkey": "V00_0377",
+    "t0": 160.0,
+    "t1": 164.0,
+    "fps": 30.0,
+    "listener_mode": "SILENT"
+  },
+  {
+    "interaction": "V00_0361_00000307",
+    "speaker_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0000/V00_S0361_I00000307_P0298.npz",
+    "listener_file": "/scratch/scratch26/24ec10047/gesture_project/storage/data/seamless_full/naturalistic/train/0009/0031/V00_S0361_I00000307_P0377.npz",
+    "speaker_pkey": "V00_0298",
+    "listener_pkey": "V00_0377",
+    "t0": 48.0,
+    "t1": 52.0,
+    "fps": 30.0,
+    "listener_mode": "SILENT"
+  }
+]

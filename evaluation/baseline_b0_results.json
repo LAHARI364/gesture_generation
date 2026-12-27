@@ -1,7 +1,16 @@
 {
   "model": "baseline_b0_convofusion_zeroshot",
-  "num_clips": 10,
-  "FGD_ref": 57945001.1563,
-  "LSE_C_ref": -0.101,
-  "LSE_D_ref": 1.5059
+  "num_clips": 15,
+  "motion_source": "/scratch/scratch26/24na10055/gesture_project/storage/cache/m5c/35483b462adef092",
+  "rendered_videos": 15,
+  "valid_masked_mse": 0.6507,
+  "body_audio_vel_corr": 0.0258,
+  "motion_diversity_pdist": 1.5763,
+  "fgd_fidnet_preliminary": 9172.3042,
+  "fgd_compatible": true,
+  "fgd_note": "HalfEmbeddingNet loaded strict=True (note: low sample count N < 300)",
+  "lse_c": null,
+  "lse_d": null,
+  "lse_note": "Requires face renderer (LivePortrait/GAGAvatar) + Wav2Lip + SyncNet on REPLY/BACKCHANNEL clips.",
+  "outputs_dir": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/baseline_b0"
 }
