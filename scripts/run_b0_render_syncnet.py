@@ -110,7 +110,8 @@ def main():
         lse_c = lse_d = None
         if crops:
             os.chdir(SYNCNET_DIR)
-            _offset, conf, dists_npy = s_model.evaluate(Opt(), videofile=crops[0])
+            opt = Opt(); opt.reference = clip_tag
+            _offset, conf, dists_npy = s_model.evaluate(opt, videofile=crops[0])
             mdist = np.mean(dists_npy, axis=0)
             lse_c = round(float(conf), 4)
             lse_d = round(float(np.min(mdist)), 4)

@@ -9,8 +9,119 @@
   "fgd_fidnet_preliminary": 9172.3042,
   "fgd_compatible": true,
   "fgd_note": "HalfEmbeddingNet loaded strict=True (note: low sample count N < 300)",
-  "lse_c": null,
-  "lse_d": null,
-  "lse_note": "Requires face renderer (LivePortrait/GAGAvatar) + Wav2Lip + SyncNet on REPLY/BACKCHANNEL clips.",
-  "outputs_dir": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/baseline_b0"
+  "lse_c": 6.0514,
+  "lse_d": 6.5005,
+  "lse_note": "Computed via syncnet_python on Wav2Lip static-face renders for non-SILENT clips.",
+  "outputs_dir": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/baseline_b0",
+  "pipeline": "full_7step_b0_with_wav2lip_and_syncnet",
+  "rendered_face_videos": 15,
+  "spoken_clips_evaluated": 4,
+  "face_videos_dir": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/baseline_b0/face_videos",
+  "per_clip_syncnet": [
+    {
+      "clip_tag": "clip_00_V00_0349_00000386_REPLY",
+      "mode": "REPLY",
+      "text": "Interesting! What kind of specialization did they need?",
+      "lse_c": 9.1455,
+      "lse_d": 5.721
+    },
+    {
+      "clip_tag": "clip_01_V00_0349_00000386_REPLY",
+      "mode": "REPLY",
+      "text": "Interesting! What kind of content would you like?",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_02_V00_0349_00000386_REPLY",
+      "mode": "REPLY",
+      "text": "Interesting! How do you manage that?",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_03_V00_0373_00000373_REPLY",
+      "mode": "REPLY",
+      "text": "Interesting! What sparked your interest in this topic?",
+      "lse_c": 9.0905,
+      "lse_d": 6.5337
+    },
+    {
+      "clip_tag": "clip_04_V00_0373_00000373_REPLY",
+      "mode": "REPLY",
+      "text": "Interesting! What brought you here?",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_05_V00_0361_00000135_BACKCHANNEL",
+      "mode": "REPLY",
+      "text": "That makes sense.",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_06_V00_0361_00000135_BACKCHANNEL",
+      "mode": "REPLY",
+      "text": "Interesting! What happened next?",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_07_V00_0361_00000135_BACKCHANNEL",
+      "mode": "REPLY",
+      "text": "That\u2019s great! Everyone seems to be enjoying it.",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_08_V00_0361_00000135_BACKCHANNEL",
+      "mode": "REPLY",
+      "text": "That sounds fun! I'd love to see them",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_09_V00_0361_00000135_BACKCHANNEL",
+      "mode": "REPLY",
+      "text": "Good! I'm glad you're enjoying it.",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_10_V00_0349_00000386_SILENT",
+      "mode": "REPLY",
+      "text": "Interesting! What did you do?",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_11_V00_0349_00000386_SILENT",
+      "mode": "REPLY",
+      "text": "That sounds interesting! What did you decide?",
+      "lse_c": 5.164,
+      "lse_d": 4.9553
+    },
+    {
+      "clip_tag": "clip_12_V00_0361_00000135_SILENT",
+      "mode": "REPLY",
+      "text": "That sounds interesting! What did you find?",
+      "lse_c": null,
+      "lse_d": null
+    },
+    {
+      "clip_tag": "clip_13_V00_0361_00000135_SILENT",
+      "mode": "BACKCHANNEL",
+      "text": "Mm-hmm.",
+      "lse_c": 0.8055,
+      "lse_d": 8.792
+    },
+    {
+      "clip_tag": "clip_14_V00_0361_00000307_SILENT",
+      "mode": "REPLY",
+      "text": "Interesting perspective.",
+      "lse_c": null,
+      "lse_d": null
+    }
+  ]
 }
