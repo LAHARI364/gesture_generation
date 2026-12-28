@@ -1,13 +1,88 @@
+import os
 from typing import Optional
 import numpy as np
-from schemas.models import Persona, ReactionCard, SpeakerAnalysis
+
+from motion.persona_convofusion import PersonaAudioConditionedConvoFusion, encode_reaction_vector
+from schemas.models import Persona, ReactionCard, ReplyPlan, SpeakerAnalysis
 from utils.timing import log_latency
 
-@log_latency("Step 5: ConvoFusion Motion")
+_STAGE4_MODEL_CACHE = {}
+
+
+def load_persona_convofusion(ckpt_path: Optional[str] = None, device: str = "cpu") -> PersonaAudioConditionedConvoFusion:
+    key = (ckpt_path or "untrained", device)
+    if key not in _STAGE4_MODEL_CACHE:
+        import torch
+
+        model = PersonaAudioConditionedConvoFusion().to(device).eval()
+        if ckpt_path and os.path.exists(ckpt_path):
+            state = torch.load(ckpt_path, map_location=device)
+            if "model_state" in state:
+                state = state["model_state"]
+            model.load_state_dict(state, strict=False)
+        _STAGE4_MODEL_CACHE[key] = model
+    return _STAGE4_MODEL_CACHE[key]
+
+
+@log_latency("Step 5: Motion Generation")
 def generate_motion(
     analysis: SpeakerAnalysis,
     card: ReactionCard,
+    plan: ReplyPlan,
     persona: Persona,
-    listener_audio: Optional[np.ndarray] = None,
+    listener_audio_wav: Optional[np.ndarray] = None,
+    listener_wavlm: Optional[np.ndarray] = None,
+    speaker_motion: Optional[np.ndarray] = None,
+    ckpt_path: Optional[str] = None,
+    w_audio: float = 1.5,
+    w_persona: float = 1.5,
+    w_reaction: float = 1.0,
+    use_model: bool = False,
 ) -> np.ndarray:
-    return np.zeros((75, 56), dtype=np.float32)
+    """
+    Generate [100, 189] 3D SMPL-H listener motion conditioned on speaker cues,
+    listener TTS WavLM features, Big Five OCEAN persona, and ReactionCard.
+    """
+    if not use_model and ckpt_path is None:
+        return np.zeros((100, 189), dtype=np.float32)
+
+    import torch
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = load_persona_convofusion(ckpt_path=ckpt_path, device=device)
+
+    spk_m = (
+        np.zeros((100, 189), dtype=np.float32)
+        if speaker_motion is None
+        else np.asarray(speaker_motion, dtype=np.float32)[:100]
+    )
+    if spk_m.shape[0] < 100:
+        spk_m = np.pad(spk_m, ((0, 100 - spk_m.shape[0]), (0, 0)))
+
+    if analysis.wavlm_features is not None:
+        spk_w = np.asarray(analysis.wavlm_features, dtype=np.float32)
+    else:
+        spk_w = np.zeros((199, 768), dtype=np.float32)
+
+    lsn_w_tensor = None
+    if listener_wavlm is not None:
+        lsn_w_tensor = torch.from_numpy(np.asarray(listener_wavlm, dtype=np.float32)[None]).to(device)
+    elif listener_audio_wav is not None and np.any(listener_audio_wav):
+        from speech.tts_wrapper import extract_wavlm_16k
+
+        lsn_w_tensor = torch.from_numpy(extract_wavlm_16k(listener_audio_wav)[None]).to(device)
+
+    p_tensor = torch.tensor([persona.big_five], dtype=torch.float32, device=device)
+    r_tensor = encode_reaction_vector(card.category, card.intensity, device=device).unsqueeze(0)
+
+    pred = model.sample_motion(
+        spk_motion=torch.from_numpy(spk_m[None]).to(device),
+        spk_wavlm=torch.from_numpy(spk_w[None]).to(device),
+        lsn_wavlm=lsn_w_tensor,
+        persona_ocean=p_tensor,
+        reaction_vec=r_tensor,
+        w_audio=w_audio,
+        w_persona=w_persona,
+        w_reaction=w_reaction,
+    )
+    return pred[0].detach().cpu().numpy().astype(np.float32)
