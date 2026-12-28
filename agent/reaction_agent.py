@@ -29,8 +29,15 @@ def _load_qwen(model_id: str = "Qwen/Qwen2.5-1.5B-Instruct"):
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         tok = AutoTokenizer.from_pretrained(model_id)
-        dtype = torch.float16 if torch.cuda.is_available() else torch.float32
-        mod = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=dtype, device_map="auto").eval()
+        if torch.cuda.is_available():
+            mod = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float16, device_map="auto").eval()
+        else:
+            torch.set_num_threads(8)
+            mod = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float32).eval()
+            try:
+                mod = torch.ao.quantization.quantize_dynamic(mod, {torch.nn.Linear}, dtype=torch.qint8)
+            except Exception:
+                pass
         _LLM_CACHE[model_id] = (tok, mod)
     return _LLM_CACHE[model_id]
 

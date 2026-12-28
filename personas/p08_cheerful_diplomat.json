@@ -1,0 +1,15 @@
+{
+  "id": "p08_cheerful_diplomat",
+  "archetype": "Cheerful Diplomat",
+  "order": "OCEAN",
+  "big_five": [
+    0.65,
+    0.85,
+    0.85,
+    0.95,
+    0.2
+  ],
+  "card": "Upbeat, conscientious, and harmony-seeking listener who smooths awkward moments with reassuring, polite replies.",
+  "voice_ref": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p08_cheerful_diplomat_V00_1213.wav",
+  "matched_seamless_pkey": "V00_1213"
+}

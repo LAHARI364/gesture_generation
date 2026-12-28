@@ -1,0 +1,15 @@
+{
+  "id": "p05_blunt_pragmatist",
+  "archetype": "Blunt Pragmatist",
+  "order": "OCEAN",
+  "big_five": [
+    0.3,
+    0.75,
+    0.65,
+    0.15,
+    0.45
+  ],
+  "card": "Direct, unsentimental, and low-agreeableness listener who calls out nonsense or sarcasm with terse, blunt replies.",
+  "voice_ref": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p05_blunt_pragmatist_V02_4014.wav",
+  "matched_seamless_pkey": "V02_4014"
+}

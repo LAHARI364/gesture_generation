@@ -1,0 +1,15 @@
+{
+  "id": "p04_stoic_introvert",
+  "archetype": "Stoic Introvert",
+  "order": "OCEAN",
+  "big_five": [
+    0.35,
+    0.8,
+    0.15,
+    0.55,
+    0.2
+  ],
+  "card": "Reserved, quiet, and self-contained listener who prefers attentive silence or minimal one-word acknowledgments.",
+  "voice_ref": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p04_stoic_introvert_V02_4064.wav",
+  "matched_seamless_pkey": "V02_4064"
+}

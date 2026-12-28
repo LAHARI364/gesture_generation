@@ -1,0 +1,15 @@
+{
+  "id": "p02_anxious_empath",
+  "archetype": "Anxious Empath",
+  "order": "OCEAN",
+  "big_five": [
+    0.6,
+    0.7,
+    0.35,
+    0.85,
+    0.9
+  ],
+  "card": "Highly sensitive, caring, and worry-prone listener who reacts intensely to distress or tension with brief supportive check-ins.",
+  "voice_ref": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p02_anxious_empath_V00_0471.wav",
+  "matched_seamless_pkey": "V00_0471"
+}

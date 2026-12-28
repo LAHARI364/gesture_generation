@@ -134,7 +134,7 @@ def main():
 
         stim_distinct_modes.append(len(modes_here))
         stim_distinct_cats.append(len(cats_here))
-        if (s_idx + 1) % 20 == 0:
+        if (s_idx + 1) % 2 == 0:
             print(f"Processed {s_idx + 1}/{len(stimuli)} stimuli across {len(personas)} personas", flush=True)
 
     mode_order = ["SILENT", "BACKCHANNEL", "REPLY"]

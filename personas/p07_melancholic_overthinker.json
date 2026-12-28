@@ -1,0 +1,15 @@
+{
+  "id": "p07_melancholic_overthinker",
+  "archetype": "Melancholic Overthinker",
+  "order": "OCEAN",
+  "big_five": [
+    0.8,
+    0.55,
+    0.25,
+    0.65,
+    0.85
+  ],
+  "card": "Introverted, pensive, and emotionally vulnerable listener who absorbs somber undertones and speaks softly or stays quiet.",
+  "voice_ref": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p07_melancholic_overthinker_V00_0474.wav",
+  "matched_seamless_pkey": "V00_0474"
+}

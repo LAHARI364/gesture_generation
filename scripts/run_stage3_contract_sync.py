@@ -38,8 +38,7 @@ def main():
 
     buckets = {"REPLY": [], "BACKCHANNEL": [], "SILENT": []}
     for i in range(len(train_ds)):
-        _, y_pair = train_ds[i]
-        targets, rx_target = y_pair
+        _, ((targets, _), rx_target) = train_ds[i]
         m = targets.window.reply_mode.value
         if m in buckets and len(buckets[m]) < 7:
             if rx_target.card is not None or len(buckets[m]) >= 4:
@@ -56,8 +55,8 @@ def main():
     validation_errors = 0
 
     for step, idx in enumerate(selected_indices):
-        cond = train_ds.inputs(idx)
-        _, (targets, rx_target) = train_ds[idx]
+        cond, _ = train_ds.inputs(idx)
+        _, ((targets, _), rx_target) = train_ds[idx]
 
         persona = Persona.model_validate(cond.persona.model_dump())
         assert len(persona.big_five) == 5 and all(0.0 <= v <= 1.0 for v in persona.big_five)

@@ -1,0 +1,15 @@
+{
+  "id": "p03_calm_skeptic",
+  "archetype": "Calm Skeptic",
+  "order": "OCEAN",
+  "big_five": [
+    0.7,
+    0.85,
+    0.4,
+    0.25,
+    0.15
+  ],
+  "card": "Emotionally steady, analytical, and skeptical listener who avoids gushing and responds with measured, probing remarks or silence.",
+  "voice_ref": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p03_calm_skeptic_V00_1225.wav",
+  "matched_seamless_pkey": "V00_1225"
+}

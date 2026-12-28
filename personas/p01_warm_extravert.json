@@ -1,0 +1,15 @@
+{
+  "id": "p01_warm_extravert",
+  "archetype": "Warm Extravert",
+  "order": "OCEAN",
+  "big_five": [
+    0.75,
+    0.65,
+    0.9,
+    0.9,
+    0.25
+  ],
+  "card": "Enthusiastic, socially expressive, and warm listener who mirrors joy readily and asks engaged follow-up questions.",
+  "voice_ref": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p01_warm_extravert_V00_1107.wav",
+  "matched_seamless_pkey": "V00_1107"
+}

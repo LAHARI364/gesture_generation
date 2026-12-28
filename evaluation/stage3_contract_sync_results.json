@@ -1,0 +1,421 @@
+{
+  "stage": "stage3_contract_integration_sync",
+  "num_clips": 20,
+  "use_llm": true,
+  "pydantic_validation_errors": 0,
+  "all_contracts_passed": true,
+  "bound_eval_persona_voices": {
+    "p01_warm_extravert": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p01_warm_extravert_V00_1107.wav",
+    "p02_anxious_empath": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p02_anxious_empath_V00_0471.wav",
+    "p03_calm_skeptic": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p03_calm_skeptic_V00_1225.wav",
+    "p04_stoic_introvert": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p04_stoic_introvert_V02_4064.wav",
+    "p05_blunt_pragmatist": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p05_blunt_pragmatist_V02_4014.wav",
+    "p06_curious_explorer": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p06_curious_explorer_V00_0625.wav",
+    "p07_melancholic_overthinker": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p07_melancholic_overthinker_V00_0474.wav",
+    "p08_cheerful_diplomat": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p08_cheerful_diplomat_V00_1213.wav"
+  },
+  "distribution_comparison": {
+    "gt_reply_modes": {
+      "REPLY": 7,
+      "BACKCHANNEL": 7,
+      "SILENT": 6
+    },
+    "pred_reply_modes": {
+      "SILENT": 8,
+      "BACKCHANNEL": 12
+    },
+    "gt_reaction_categories": {
+      "happy": 14,
+      "masked": 5,
+      "neutral": 1
+    },
+    "pred_reaction_categories": {
+      "neutral": 19,
+      "empathy": 1
+    },
+    "gt_mean_intensity": 0.6546,
+    "pred_mean_intensity": 0.4378
+  },
+  "samples": [
+    {
+      "track_a_idx": 7,
+      "clip_id": "V00_0352_00000135",
+      "listener_id": "V00_0472",
+      "big_five_OCEAN": [
+        0.6042,
+        0.7708,
+        0.6458,
+        0.5417,
+        0.2292
+      ],
+      "speaker_text": "this giant",
+      "gt_mode": "REPLY",
+      "pred_mode": "SILENT",
+      "pred_text": "",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.422
+    },
+    {
+      "track_a_idx": 14,
+      "clip_id": "V00_0355_00000139",
+      "listener_id": "V00_0477",
+      "big_five_OCEAN": [
+        0.8958,
+        0.5208,
+        0.7083,
+        0.7292,
+        0.5208
+      ],
+      "speaker_text": "tongues and stuff like that and to, like, decipher, because, like, even trying to decipher Spanish",
+      "gt_mode": "REPLY",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.45
+    },
+    {
+      "track_a_idx": 15,
+      "clip_id": "V00_0355_00000139",
+      "listener_id": "V00_0477",
+      "big_five_OCEAN": [
+        0.8958,
+        0.5208,
+        0.7083,
+        0.7292,
+        0.5208
+      ],
+      "speaker_text": "Spanish and Swahili and a little Korean, I'm like, okay, which",
+      "gt_mode": "REPLY",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.45
+    },
+    {
+      "track_a_idx": 111,
+      "clip_id": "V00_0351_00000384",
+      "listener_id": "V00_0395",
+      "big_five_OCEAN": [
+        0.7708,
+        0.5833,
+        0.8333,
+        0.875,
+        0.3958
+      ],
+      "speaker_text": "too.",
+      "gt_mode": "REPLY",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.45
+    },
+    {
+      "track_a_idx": 112,
+      "clip_id": "V00_0351_00000384",
+      "listener_id": "V00_0395",
+      "big_five_OCEAN": [
+        0.7708,
+        0.5833,
+        0.8333,
+        0.875,
+        0.3958
+      ],
+      "speaker_text": "Yeah.",
+      "gt_mode": "REPLY",
+      "pred_mode": "SILENT",
+      "pred_text": "",
+      "gt_reaction_category": "masked",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.45
+    },
+    {
+      "track_a_idx": 114,
+      "clip_id": "V00_0359_00000520",
+      "listener_id": "V00_0483",
+      "big_five_OCEAN": [
+        0.7708,
+        0.8958,
+        0.7708,
+        0.7917,
+        0.2083
+      ],
+      "speaker_text": "stern expression.",
+      "gt_mode": "REPLY",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "masked",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.435
+    },
+    {
+      "track_a_idx": 122,
+      "clip_id": "V00_0359_00000520",
+      "listener_id": "V00_0483",
+      "big_five_OCEAN": [
+        0.7708,
+        0.8958,
+        0.7708,
+        0.7917,
+        0.2083
+      ],
+      "speaker_text": "I like",
+      "gt_mode": "REPLY",
+      "pred_mode": "SILENT",
+      "pred_text": "",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "empathy",
+      "pred_intensity": 0.435
+    },
+    {
+      "track_a_idx": 8,
+      "clip_id": "V00_0352_00000135",
+      "listener_id": "V00_0472",
+      "big_five_OCEAN": [
+        0.6042,
+        0.7708,
+        0.6458,
+        0.5417,
+        0.2292
+      ],
+      "speaker_text": "giant apple had eyes and a mouth and it could talk",
+      "gt_mode": "BACKCHANNEL",
+      "pred_mode": "SILENT",
+      "pred_text": "",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.422
+    },
+    {
+      "track_a_idx": 9,
+      "clip_id": "V00_0352_00000135",
+      "listener_id": "V00_0472",
+      "big_five_OCEAN": [
+        0.6042,
+        0.7708,
+        0.6458,
+        0.5417,
+        0.2292
+      ],
+      "speaker_text": "his problem was that he had a sore",
+      "gt_mode": "BACKCHANNEL",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.422
+    },
+    {
+      "track_a_idx": 11,
+      "clip_id": "V00_0352_00000135",
+      "listener_id": "V00_0472",
+      "big_five_OCEAN": [
+        0.6042,
+        0.7708,
+        0.6458,
+        0.5417,
+        0.2292
+      ],
+      "speaker_text": "That apple said,",
+      "gt_mode": "BACKCHANNEL",
+      "pred_mode": "SILENT",
+      "pred_text": "",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.422
+    },
+    {
+      "track_a_idx": 13,
+      "clip_id": "V00_0355_00000139",
+      "listener_id": "V00_0477",
+      "big_five_OCEAN": [
+        0.8958,
+        0.5208,
+        0.7083,
+        0.7292,
+        0.5208
+      ],
+      "speaker_text": "want to speak so many different languages, and I just feel my brain...",
+      "gt_mode": "BACKCHANNEL",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.45
+    },
+    {
+      "track_a_idx": 16,
+      "clip_id": "V00_0355_00000139",
+      "listener_id": "V00_0477",
+      "big_five_OCEAN": [
+        0.8958,
+        0.5208,
+        0.7083,
+        0.7292,
+        0.5208
+      ],
+      "speaker_text": "Like, even the native tongues, even the clicking, like the...",
+      "gt_mode": "BACKCHANNEL",
+      "pred_mode": "SILENT",
+      "pred_text": "",
+      "gt_reaction_category": "masked",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.45
+    },
+    {
+      "track_a_idx": 17,
+      "clip_id": "V00_0355_00000139",
+      "listener_id": "V00_0477",
+      "big_five_OCEAN": [
+        0.8958,
+        0.5208,
+        0.7083,
+        0.7292,
+        0.5208
+      ],
+      "speaker_text": "But everybody in",
+      "gt_mode": "BACKCHANNEL",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.45
+    },
+    {
+      "track_a_idx": 18,
+      "clip_id": "V00_0355_00000139",
+      "listener_id": "V00_0477",
+      "big_five_OCEAN": [
+        0.8958,
+        0.5208,
+        0.7083,
+        0.7292,
+        0.5208
+      ],
+      "speaker_text": "in the Hispanic culture, they do it too with the clicking. African culture, it's",
+      "gt_mode": "BACKCHANNEL",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "masked",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.45
+    },
+    {
+      "track_a_idx": 80,
+      "clip_id": "V00_0378_00000462",
+      "listener_id": "V00_0501",
+      "big_five_OCEAN": [
+        0.9583,
+        0.875,
+        0.4375,
+        0.3125,
+        0.3125
+      ],
+      "speaker_text": "Wars.",
+      "gt_mode": "SILENT",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.408
+    },
+    {
+      "track_a_idx": 81,
+      "clip_id": "V00_0379_00000309",
+      "listener_id": "V00_0252",
+      "big_five_OCEAN": [
+        0.8333,
+        0.7292,
+        0.7083,
+        0.6042,
+        0.3542
+      ],
+      "speaker_text": "Well, I care about creativity",
+      "gt_mode": "SILENT",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "neutral",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.45
+    },
+    {
+      "track_a_idx": 113,
+      "clip_id": "V00_0359_00000520",
+      "listener_id": "V00_0483",
+      "big_five_OCEAN": [
+        0.7708,
+        0.8958,
+        0.7708,
+        0.7917,
+        0.2083
+      ],
+      "speaker_text": "I'm filled with joy. Oh,",
+      "gt_mode": "SILENT",
+      "pred_mode": "SILENT",
+      "pred_text": "",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.435
+    },
+    {
+      "track_a_idx": 120,
+      "clip_id": "V00_0359_00000520",
+      "listener_id": "V00_0483",
+      "big_five_OCEAN": [
+        0.7708,
+        0.8958,
+        0.7708,
+        0.7917,
+        0.2083
+      ],
+      "speaker_text": "Feels kind of good. Oh,",
+      "gt_mode": "SILENT",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.435
+    },
+    {
+      "track_a_idx": 121,
+      "clip_id": "V00_0359_00000520",
+      "listener_id": "V00_0483",
+      "big_five_OCEAN": [
+        0.7708,
+        0.8958,
+        0.7708,
+        0.7917,
+        0.2083
+      ],
+      "speaker_text": "OK.",
+      "gt_mode": "SILENT",
+      "pred_mode": "SILENT",
+      "pred_text": "",
+      "gt_reaction_category": "masked",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.435
+    },
+    {
+      "track_a_idx": 123,
+      "clip_id": "V00_0359_00000520",
+      "listener_id": "V00_0483",
+      "big_five_OCEAN": [
+        0.7708,
+        0.8958,
+        0.7708,
+        0.7917,
+        0.2083
+      ],
+      "speaker_text": "",
+      "gt_mode": "SILENT",
+      "pred_mode": "BACKCHANNEL",
+      "pred_text": "Mm-hmm.",
+      "gt_reaction_category": "happy",
+      "pred_reaction_category": "neutral",
+      "pred_intensity": 0.435
+    }
+  ]
+}

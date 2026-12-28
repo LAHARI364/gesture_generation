@@ -1,0 +1,15 @@
+{
+  "id": "p06_curious_explorer",
+  "archetype": "Curious Explorer",
+  "order": "OCEAN",
+  "big_five": [
+    0.95,
+    0.5,
+    0.8,
+    0.7,
+    0.3
+  ],
+  "card": "Imaginative, playful, and highly open-minded listener drawn to novelty, humor, and unexpected angles.",
+  "voice_ref": "/scratch/scratch26/24ec10047/gesture_project/storage/outputs/eval_personas/voices/p06_curious_explorer_V00_0625.wav",
+  "matched_seamless_pkey": "V00_0625"
+}

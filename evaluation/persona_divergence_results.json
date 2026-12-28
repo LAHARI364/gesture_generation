@@ -1,0 +1,224 @@
+{
+  "num_stimuli": 12,
+  "num_personas": 8,
+  "total_evaluations": 96,
+  "use_llm": true,
+  "multi_mode_stimulus_rate": 0.9167,
+  "multi_category_stimulus_rate": 0.25,
+  "mean_pairwise_mode_jsd": 0.1994,
+  "mean_pairwise_category_jsd": 0.1478,
+  "per_persona": {
+    "p01_warm_extravert": {
+      "big_five": [
+        0.75,
+        0.65,
+        0.9,
+        0.9,
+        0.25
+      ],
+      "modes": {
+        "BACKCHANNEL": 4,
+        "SILENT": 6,
+        "REPLY": 2
+      },
+      "top_categories": {
+        "neutral": 9,
+        "empathy": 3
+      },
+      "mean_intensity": 0.4528,
+      "sarcasm_handling": {
+        "modes": {
+          "SILENT": 2
+        },
+        "categories": {
+          "empathy": 2
+        }
+      }
+    },
+    "p02_anxious_empath": {
+      "big_five": [
+        0.6,
+        0.7,
+        0.35,
+        0.85,
+        0.9
+      ],
+      "modes": {
+        "BACKCHANNEL": 8,
+        "REPLY": 1,
+        "SILENT": 3
+      },
+      "top_categories": {
+        "neutral": 9,
+        "concern": 3
+      },
+      "mean_intensity": 0.4628,
+      "sarcasm_handling": {
+        "modes": {
+          "BACKCHANNEL": 2
+        },
+        "categories": {
+          "concern": 2
+        }
+      }
+    },
+    "p03_calm_skeptic": {
+      "big_five": [
+        0.7,
+        0.85,
+        0.4,
+        0.25,
+        0.15
+      ],
+      "modes": {
+        "SILENT": 11,
+        "REPLY": 1
+      },
+      "top_categories": {
+        "neutral": 10,
+        "disgusted": 2
+      },
+      "mean_intensity": 0.373,
+      "sarcasm_handling": {
+        "modes": {
+          "REPLY": 1,
+          "SILENT": 1
+        },
+        "categories": {
+          "disgusted": 2
+        }
+      }
+    },
+    "p04_stoic_introvert": {
+      "big_five": [
+        0.35,
+        0.8,
+        0.15,
+        0.55,
+        0.2
+      ],
+      "modes": {
+        "SILENT": 12
+      },
+      "top_categories": {
+        "neutral": 12
+      },
+      "mean_intensity": 0.347,
+      "sarcasm_handling": {
+        "modes": {
+          "SILENT": 2
+        },
+        "categories": {
+          "neutral": 2
+        }
+      }
+    },
+    "p05_blunt_pragmatist": {
+      "big_five": [
+        0.3,
+        0.75,
+        0.65,
+        0.15,
+        0.45
+      ],
+      "modes": {
+        "SILENT": 3,
+        "BACKCHANNEL": 9
+      },
+      "top_categories": {
+        "neutral": 10,
+        "disgusted": 2
+      },
+      "mean_intensity": 0.452,
+      "sarcasm_handling": {
+        "modes": {
+          "BACKCHANNEL": 2
+        },
+        "categories": {
+          "disgusted": 2
+        }
+      }
+    },
+    "p06_curious_explorer": {
+      "big_five": [
+        0.95,
+        0.5,
+        0.8,
+        0.7,
+        0.3
+      ],
+      "modes": {
+        "REPLY": 2,
+        "SILENT": 7,
+        "BACKCHANNEL": 3
+      },
+      "top_categories": {
+        "neutral": 12
+      },
+      "mean_intensity": 0.45,
+      "sarcasm_handling": {
+        "modes": {
+          "SILENT": 2
+        },
+        "categories": {
+          "neutral": 2
+        }
+      }
+    },
+    "p07_melancholic_overthinker": {
+      "big_five": [
+        0.8,
+        0.55,
+        0.25,
+        0.65,
+        0.85
+      ],
+      "modes": {
+        "SILENT": 7,
+        "BACKCHANNEL": 5
+      },
+      "top_categories": {
+        "neutral": 9,
+        "concern": 3
+      },
+      "mean_intensity": 0.457,
+      "sarcasm_handling": {
+        "modes": {
+          "BACKCHANNEL": 1,
+          "SILENT": 1
+        },
+        "categories": {
+          "concern": 2
+        }
+      }
+    },
+    "p08_cheerful_diplomat": {
+      "big_five": [
+        0.65,
+        0.85,
+        0.85,
+        0.95,
+        0.2
+      ],
+      "modes": {
+        "BACKCHANNEL": 4,
+        "SILENT": 6,
+        "REPLY": 2
+      },
+      "top_categories": {
+        "neutral": 9,
+        "empathy": 3
+      },
+      "mean_intensity": 0.445,
+      "sarcasm_handling": {
+        "modes": {
+          "SILENT": 1,
+          "REPLY": 1
+        },
+        "categories": {
+          "empathy": 2
+        }
+      }
+    }
+  }
+}
