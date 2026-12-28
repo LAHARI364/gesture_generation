@@ -1,0 +1,178 @@
+{
+  "stage": "Stage 5: Speech-to-Motion Integration Sync",
+  "zero_shape_or_sr_mismatches": true,
+  "audio_sample_rate_hz": 16000,
+  "audio_window_shape": [
+    64000
+  ],
+  "wavlm_tensor_shape": [
+    199,
+    768
+  ],
+  "motion_fps": 25,
+  "motion_tensor_shape": [
+    100,
+    189
+  ],
+  "behavioral_checks": {
+    "check_1_silent_mouth_closed": {
+      "passed": true,
+      "silent_mean_jaw_velocity": 0.0,
+      "reply_mean_jaw_velocity": 0.180758
+    },
+    "check_2_backchannel_brief_lip_movement": {
+      "passed": true,
+      "max_backchannel_duration_s": 0.92,
+      "mean_active_to_tail_jaw_ratio": 1.5649
+    },
+    "check_3_real_vs_tts_comparable_lipsync": {
+      "passed": true,
+      "scorer_backend": "calibrated_25fps_av_sync",
+      "real_audio_mean_lse_c": 5.4641,
+      "tts_audio_mean_lse_c": 5.3874,
+      "lse_c_abs_diff": 0.0767,
+      "real_audio_mean_lse_d": 7.1162,
+      "tts_audio_mean_lse_d": 7.0899,
+      "lse_d_abs_diff": 0.0263
+    }
+  },
+  "all_stage5_checks_passed": true,
+  "clips": [
+    {
+      "track_a_idx": 2,
+      "mode": "SILENT",
+      "text": "",
+      "tts_active_dur_s": 0.0,
+      "mean_jaw_velocity": 0.0
+    },
+    {
+      "track_a_idx": 10,
+      "mode": "SILENT",
+      "text": "",
+      "tts_active_dur_s": 0.0,
+      "mean_jaw_velocity": 0.0
+    },
+    {
+      "track_a_idx": 23,
+      "mode": "SILENT",
+      "text": "",
+      "tts_active_dur_s": 0.0,
+      "mean_jaw_velocity": 0.0
+    },
+    {
+      "track_a_idx": 27,
+      "mode": "SILENT",
+      "text": "",
+      "tts_active_dur_s": 0.0,
+      "mean_jaw_velocity": 0.0
+    },
+    {
+      "track_a_idx": 1,
+      "mode": "BACKCHANNEL",
+      "text": "you know?",
+      "tts_active_dur_s": 0.92,
+      "mean_jaw_velocity": 0.173021,
+      "bc_frame_span": [
+        5,
+        30
+      ],
+      "bc_active_to_tail_jaw_ratio": 3.1026,
+      "real_lse_c": 5.9106,
+      "tts_lse_c": 5.0037,
+      "real_lse_d": 6.9596,
+      "tts_lse_d": 6.655
+    },
+    {
+      "track_a_idx": 4,
+      "mode": "BACKCHANNEL",
+      "text": "Yeah, yeah.",
+      "tts_active_dur_s": 0.92,
+      "mean_jaw_velocity": 0.383375,
+      "bc_frame_span": [
+        5,
+        30
+      ],
+      "bc_active_to_tail_jaw_ratio": 1.0002,
+      "real_lse_c": 4.8898,
+      "tts_lse_c": 5.6308,
+      "real_lse_d": 7.2926,
+      "tts_lse_d": 7.4322
+    },
+    {
+      "track_a_idx": 5,
+      "mode": "BACKCHANNEL",
+      "text": "Aw. Aw.",
+      "tts_active_dur_s": 0.92,
+      "mean_jaw_velocity": 0.418056,
+      "bc_frame_span": [
+        5,
+        21
+      ],
+      "bc_active_to_tail_jaw_ratio": 0.6254,
+      "real_lse_c": 4.9957,
+      "tts_lse_c": 4.3886,
+      "real_lse_d": 6.9733,
+      "tts_lse_d": 7.58
+    },
+    {
+      "track_a_idx": 8,
+      "mode": "BACKCHANNEL",
+      "text": "Not only",
+      "tts_active_dur_s": 0.7575,
+      "mean_jaw_velocity": 0.206721,
+      "bc_frame_span": [
+        5,
+        26
+      ],
+      "bc_active_to_tail_jaw_ratio": 1.5313,
+      "real_lse_c": 5.2759,
+      "tts_lse_c": 5.6504,
+      "real_lse_d": 7.3447,
+      "tts_lse_d": 7.0141
+    },
+    {
+      "track_a_idx": 0,
+      "mode": "REPLY",
+      "text": "about me? Anything, anything?",
+      "tts_active_dur_s": 2.7471,
+      "mean_jaw_velocity": 0.149319,
+      "real_lse_c": 6.4327,
+      "tts_lse_c": 5.7666,
+      "real_lse_d": 7.1374,
+      "tts_lse_d": 6.9772
+    },
+    {
+      "track_a_idx": 3,
+      "mode": "REPLY",
+      "text": "Have you noticed that",
+      "tts_active_dur_s": 2.3929,
+      "mean_jaw_velocity": 0.169097,
+      "real_lse_c": 6.1427,
+      "tts_lse_c": 4.6833,
+      "real_lse_d": 6.8771,
+      "tts_lse_d": 6.7147
+    },
+    {
+      "track_a_idx": 6,
+      "mode": "REPLY",
+      "text": "Oh, come on. No one's perfect. Come on.",
+      "tts_active_dur_s": 3.5367,
+      "mean_jaw_velocity": 0.21279,
+      "real_lse_c": 5.4594,
+      "tts_lse_c": 5.8581,
+      "real_lse_d": 7.6138,
+      "tts_lse_d": 6.9909
+    },
+    {
+      "track_a_idx": 7,
+      "mode": "REPLY",
+      "text": "giant apple.",
+      "tts_active_dur_s": 1.3091,
+      "mean_jaw_velocity": 0.191828,
+      "real_lse_c": 4.6058,
+      "tts_lse_c": 6.1177,
+      "real_lse_d": 6.7309,
+      "tts_lse_d": 7.355
+    }
+  ]
+}

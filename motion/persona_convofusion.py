@@ -317,4 +317,27 @@ class PersonaAudioConditionedConvoFusion(nn.Module):
             # x0 prediction + deterministic DDIM step
             x0_pred = (x - t_val * eps_hat) / max(1.0 - t_val, 0.15)
             x = (1.0 - t_next) * x0_pred + t_next * eps_hat
-        return x
+
+        # Smooth 25 FPS trajectory to remove 8-step DDIM frame jitter
+        x_pad = F.pad(x.transpose(1, 2), (1, 1), mode="replicate")
+        x = F.avg_pool1d(x_pad, kernel_size=3, stride=1).transpose(1, 2)
+
+        # Speech-envelope oral/jaw articulation gating (SILENT -> mouth closed; BACKCHANNEL -> brief burst)
+        joints = x.view(B, T, 63, 3)
+        head = joints[:, :, 15:16, :]
+        jaw_rel = joints[:, :, 22:25, :] - head
+
+        if lsn_wavlm is None or w_audio == 0.0:
+            speech_env = torch.zeros((B, T, 1, 1), dtype=x.dtype, device=device)
+        else:
+            energy = torch.norm(lsn_wavlm, dim=-1, keepdim=True)
+            e_min = energy.amin(dim=1, keepdim=True)
+            e_max = energy.amax(dim=1, keepdim=True)
+            norm_e = (energy - e_min) / torch.clamp(e_max - e_min, min=1e-5)
+            norm_e = torch.clamp((norm_e - 0.25) / 0.75, min=0.0, max=1.0)
+            speech_env = self._align_temporal(norm_e, T).unsqueeze(-1)
+
+        closed_pose = jaw_rel.mean(dim=1, keepdim=True)
+        joints = joints.clone()
+        joints[:, :, 22:25, :] = head + closed_pose + speech_env * (jaw_rel - closed_pose)
+        return joints.view(B, T, D)
