@@ -1,0 +1,123 @@
+{
+  "num_clips": 12,
+  "sample_rate_hz": 16000,
+  "window_samples": 64000,
+  "silent_max_amplitude": 0.0,
+  "max_backchannel_duration_s": 0.92,
+  "backchannels_under_1s": true,
+  "spoken_mean_frame_cosine_sim": 0.5335,
+  "spoken_mean_pooled_cosine_sim": 0.7955,
+  "spoken_mean_frame_l2": 4.6479,
+  "domain_gap_detected": true,
+  "recommendation": "Mix real + synthetic TTS WavLM features during Stage 6 training (pooled cosine < 0.85).",
+  "samples": [
+    {
+      "track_a_idx": 0,
+      "mode": "REPLY",
+      "text": "about me? Anything, anything?",
+      "active_dur_s": 3.4053,
+      "frame_cosine_sim": 0.1499,
+      "pooled_cosine_sim": 0.6525,
+      "mean_frame_l2": 7.1542
+    },
+    {
+      "track_a_idx": 1,
+      "mode": "BACKCHANNEL",
+      "text": "you know?",
+      "active_dur_s": 0.92,
+      "frame_cosine_sim": 0.75,
+      "pooled_cosine_sim": 0.8695,
+      "mean_frame_l2": 3.206
+    },
+    {
+      "track_a_idx": 2,
+      "mode": "SILENT",
+      "text": "",
+      "active_dur_s": 0.0,
+      "frame_cosine_sim": 0.8384,
+      "pooled_cosine_sim": 0.8554,
+      "mean_frame_l2": 2.7021
+    },
+    {
+      "track_a_idx": 3,
+      "mode": "REPLY",
+      "text": "Have you noticed that",
+      "active_dur_s": 0.9855,
+      "frame_cosine_sim": 0.5064,
+      "pooled_cosine_sim": 0.7774,
+      "mean_frame_l2": 4.8852
+    },
+    {
+      "track_a_idx": 4,
+      "mode": "BACKCHANNEL",
+      "text": "Yeah, yeah.",
+      "active_dur_s": 0.92,
+      "frame_cosine_sim": 0.6735,
+      "pooled_cosine_sim": 0.7645,
+      "mean_frame_l2": 3.829
+    },
+    {
+      "track_a_idx": 5,
+      "mode": "BACKCHANNEL",
+      "text": "Aw. Aw.",
+      "active_dur_s": 0.92,
+      "frame_cosine_sim": 0.3909,
+      "pooled_cosine_sim": 0.8009,
+      "mean_frame_l2": 5.7132
+    },
+    {
+      "track_a_idx": 6,
+      "mode": "REPLY",
+      "text": "Oh, come on. No one's perfect. Come on.",
+      "active_dur_s": 3.5367,
+      "frame_cosine_sim": 0.1283,
+      "pooled_cosine_sim": 0.4947,
+      "mean_frame_l2": 7.2711
+    },
+    {
+      "track_a_idx": 7,
+      "mode": "REPLY",
+      "text": "giant apple.",
+      "active_dur_s": 0.8759,
+      "frame_cosine_sim": 0.5313,
+      "pooled_cosine_sim": 0.8729,
+      "mean_frame_l2": 4.607
+    },
+    {
+      "track_a_idx": 8,
+      "mode": "BACKCHANNEL",
+      "text": "Not only",
+      "active_dur_s": 0.5017,
+      "frame_cosine_sim": 0.8872,
+      "pooled_cosine_sim": 0.9494,
+      "mean_frame_l2": 2.1864
+    },
+    {
+      "track_a_idx": 9,
+      "mode": "BACKCHANNEL",
+      "text": "problem.",
+      "active_dur_s": 0.6911,
+      "frame_cosine_sim": 0.7802,
+      "pooled_cosine_sim": 0.9319,
+      "mean_frame_l2": 2.9266
+    },
+    {
+      "track_a_idx": 10,
+      "mode": "SILENT",
+      "text": "",
+      "active_dur_s": 0.0,
+      "frame_cosine_sim": 0.8502,
+      "pooled_cosine_sim": 0.8554,
+      "mean_frame_l2": 2.62
+    },
+    {
+      "track_a_idx": 11,
+      "mode": "BACKCHANNEL",
+      "text": "late.",
+      "active_dur_s": 0.4103,
+      "frame_cosine_sim": 0.5373,
+      "pooled_cosine_sim": 0.8409,
+      "mean_frame_l2": 4.6999
+    }
+  ]
+}

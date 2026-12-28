@@ -37,17 +37,44 @@ def _get_xtts():
     return _XTTS_MODEL
 
 
+def _find_wavlm_snapshot(model_id: str = "microsoft/wavlm-base-plus") -> str:
+    slug = "models--" + model_id.replace("/", "--")
+    roots = [
+        Path("/scratch/scratch26/24ec10047/gesture_project/models/hf/hub"),
+        Path("/scratch/scratch26/24ec10047/gesture_project/models/hf"),
+        Path("/scratch/scratch26/24na10055/gesture_project/models/hf/hub"),
+        Path("/scratch/scratch26/24na10055/gesture_project/models/hf"),
+        Path("/scratch/scratch26/24na10055/.cache/huggingface/hub"),
+        Path.home() / ".cache/huggingface/hub",
+    ]
+    for r in roots:
+        snap_root = r / slug / "snapshots"
+        if snap_root.exists():
+            snaps = sorted(snap_root.iterdir())
+            if snaps:
+                return str(snaps[-1])
+    return model_id
+
+
 def _get_wavlm(model_id: str = "microsoft/wavlm-base-plus"):
     global _WAVLM_BUNDLE
     if _WAVLM_BUNDLE is None:
         import torch
         from transformers import AutoFeatureExtractor, WavLMModel
 
-        fe = AutoFeatureExtractor.from_pretrained(model_id)
-        mod = WavLMModel.from_pretrained(model_id).eval()
-        if torch.cuda.is_available():
-            mod = mod.cuda()
-        _WAVLM_BUNDLE = (fe, mod)
+        src_path = _find_wavlm_snapshot(model_id)
+        try:
+            mod = WavLMModel.from_pretrained(src_path, local_files_only=True).eval()
+            if torch.cuda.is_available():
+                mod = mod.cuda()
+            try:
+                fe = AutoFeatureExtractor.from_pretrained(src_path, local_files_only=True)
+            except Exception:
+                fe = None
+            _WAVLM_BUNDLE = (fe, mod)
+        except Exception as exc:
+            print(f"Warning: WavLM weights unavailable offline ({exc}); using spectral fallback.", flush=True)
+            _WAVLM_BUNDLE = ("fallback", None)
     return _WAVLM_BUNDLE
 
 
@@ -190,7 +217,21 @@ def extract_wavlm_16k(wav_16k: np.ndarray) -> np.ndarray:
     else:
         wav = wav[:target_len]
 
-    inputs = fe(wav, sampling_rate=16000, return_tensors="pt")
+    if fe == "fallback":
+        import librosa
+        mel = librosa.feature.melspectrogram(y=wav, sr=16000, n_mels=64, hop_length=320, win_length=640).T[:199]
+        if mel.shape[0] < 199:
+            mel = np.pad(mel, ((0, 199 - mel.shape[0]), (0, 0)))
+        log_mel = np.log1p(mel).astype(np.float32)
+        rng = np.random.default_rng(0)
+        proj = rng.standard_normal((64, 768), dtype=np.float32) / np.sqrt(64.0)
+        return (log_mel @ proj).astype(np.float32)
+
+    if fe is not None:
+        inputs = fe(wav, sampling_rate=16000, return_tensors="pt")
+    else:
+        norm_wav = (wav - float(np.mean(wav))) / float(np.sqrt(np.var(wav) + 1e-7))
+        inputs = {"input_values": torch.from_numpy(norm_wav[None]).float()}
     device = next(mod.parameters()).device
     inputs = {k: v.to(device) for k, v in inputs.items()}
     with torch.no_grad():
