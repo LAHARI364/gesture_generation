@@ -28,4 +28,4 @@ echo "=== 1. Stage 4 Unit Tests ==="
 python -m unittest -v tests/test_stage4.py
 
 echo "=== 2. Stage 4 TTS Timeline Alignment, WavLM Gap Audit & 32-Clip Sanity Overfit ==="
-python -u scripts/run_stage4_sanity_and_tts_audit.py --tts_clips 12 --overfit_clips 32 --overfit_steps 120
+python -u scripts/run_stage4_sanity_and_tts_audit.py --overfit_clips 32 --overfit_steps 120

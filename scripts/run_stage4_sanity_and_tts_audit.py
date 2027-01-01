@@ -235,10 +235,12 @@ def main():
     train_ds = TrackA.open(args.version, split="train")
     print(f"Opened TrackA train split ({len(train_ds)} windows) for Stage 4 audit & sanity overfit.", flush=True)
 
-    tts_report = run_tts_and_wavlm_gap_audit(train_ds, num_samples=args.tts_clips)
-    tts_out = REPO_DIR / "evaluation" / "stage4_tts_wavlm_gap.json"
-    tts_out.write_text(json.dumps(tts_report, indent=2) + "\n", encoding="utf-8")
-    print("Saved Stage 4 TTS & WavLM gap report to", tts_out, flush=True)
+    tts_clips = getattr(args, "tts_clips", 0)
+    if tts_clips > 0:
+        tts_report = run_tts_and_wavlm_gap_audit(train_ds, num_samples=tts_clips)
+        tts_out = REPO_DIR / "evaluation" / "stage4_tts_wavlm_gap.json"
+        tts_out.write_text(json.dumps(tts_report, indent=2) + "\n", encoding="utf-8")
+        print("Saved Stage 4 TTS & WavLM gap report to", tts_out, flush=True)
 
     overfit_report = run_convofusion_sanity_overfit(
         train_ds, num_clips=args.overfit_clips, steps=args.overfit_steps, base_ckpt=args.base_ckpt
