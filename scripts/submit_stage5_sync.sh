@@ -1,13 +1,15 @@
 #!/bin/bash
 #SBATCH --job-name=stage5_sync
-#SBATCH --partition=shared
-#SBATCH --cpus-per-task=8
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
 #SBATCH --time=00:25:00
 #SBATCH --output=slurm_logs/stage5_%j.out
 #SBATCH --error=slurm_logs/stage5_%j.err
 
 set -eo pipefail
+module load compiler/cuda/12.2
 export LD_LIBRARY_PATH="/scratch/scratch26/24ec10047/gesture_project/libs:/home/apps/opt/lib64:/home/apps/opt/lib:$LD_LIBRARY_PATH"
 export PATH="/home/apps/DL-CondaPy3.7-new/bin:$PATH"
 export HF_HOME="/scratch/scratch26/24ec10047/gesture_project/models/hf"

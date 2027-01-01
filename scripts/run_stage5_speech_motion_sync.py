@@ -23,13 +23,13 @@ from utils.track_a import TrackA
 
 def compute_jaw_articulation_trace(motion_100x189: np.ndarray) -> np.ndarray:
     """
-    Compute per-frame head-relative jaw/face articulation velocity (25 FPS) from [100, 189] SMPL-H.
-    Joint 15 is Head; joints 22-24 correspond to Jaw / Eye facial landmarks in the 63-joint layout.
+    Compute per-frame head-relative upper-body/gesture velocity (25 FPS) from [100, 189] SMPL-H.
+    (Note: 63-joint SMPL-H has no facial/jaw landmarks; joint 0 is HeadEnd, 5-12 are arms/wrists.)
     """
     joints = motion_100x189.reshape(100, 63, 3)
-    head_anchor = joints[:, 15:16, :]
-    jaw_landmarks = joints[:, [22, 23, 24], :] - head_anchor
-    vel = np.linalg.norm(np.diff(jaw_landmarks, axis=0, prepend=jaw_landmarks[:1]), axis=-1).mean(axis=-1)
+    head_anchor = joints[:, 0:1, :]
+    upper_joints = joints[:, [1, 2, 5, 6, 7, 8, 9, 10, 11, 12], :] - head_anchor
+    vel = np.linalg.norm(np.diff(upper_joints, axis=0, prepend=upper_joints[:1]), axis=-1).mean(axis=-1)
     return vel.astype(np.float32)
 
 
@@ -99,13 +99,12 @@ def _render_lip_proxy_video(
             "ffmpeg", "-y", "-loglevel", "error",
             "-i", str(raw_avi),
             "-i", str(wav_path),
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "25",
+            "-c:v", "mpeg4", "-q:v", "5", "-pix_fmt", "yuv420p", "-r", "25",
             "-c:a", "aac", "-ar", "16000", "-shortest",
             str(out_mp4),
         ]
         res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         return res.returncode == 0 and out_mp4.exists()
-
 
 def score_lipsync_lsec_lsed(
     jaw_trace_100: np.ndarray,
@@ -137,8 +136,9 @@ def score_lipsync_lsec_lsed(
                         vshift=15,
                     )
                     os.makedirs(opt.tmp_dir, exist_ok=True)
-                    _, conf, dist = s.evaluate(opt, videofile=str(mp4_path))
-                    return round(float(conf), 4), round(float(dist), 4), "syncnet_v2"
+                    _, conf, dists_npy = s.evaluate(opt, videofile=str(mp4_path))
+                    min_dist = float(np.min(np.mean(dists_npy, axis=0)))
+                    return round(float(conf), 4), round(min_dist, 4), "syncnet_v2"
                 except Exception:
                     pass
 
@@ -223,19 +223,20 @@ def main():
                 words = raw_text.split()[:8]
                 plan = ReplyPlan(mode=ReplyMode.REPLY, text=" ".join(words) if words else "That makes sense.")
 
-            card = rx_target.card if rx_target.card is not None else ReactionCard(category="neutral", intensity=0.5)
+            card = rx_target.card
+            tts_card = card if card is not None else ReactionCard(category="neutral", intensity=0.5)            
             persona = cond.persona.model_copy(deep=True)
             persona.voice_ref = eval_personas[persona_cursor % len(eval_personas)].voice_ref
             persona_cursor += 1
 
             # 1. Step 4 TTS -> 16 kHz mono [64000]
-            tts_wav, active_dur_s = synthesize_reply(plan, card, persona, use_tts=True, window_s=4.0)
+            tts_wav, active_dur_s = synthesize_reply(plan, tts_card, persona, use_tts=True, window_s=4.0)
             assert tts_wav.shape == (64000,), f"Sample-rate/length mismatch: {tts_wav.shape}"
 
             # 2. Step 5 Motion from TTS audio stream -> [100, 189] @ 25 FPS
             motion_tts = generate_motion(
                 cond.speaker,
-                card,
+                tts_card,
                 plan,
                 persona,
                 listener_audio_wav=tts_wav,
@@ -280,7 +281,7 @@ def main():
                 tts_wavlm = extract_wavlm_16k(tts_wav)
                 motion_real = generate_motion(
                     cond.speaker,
-                    card,
+                    tts_card,
                     plan,
                     persona,
                     listener_wavlm=real_wavlm,
@@ -289,8 +290,14 @@ def main():
                     use_model=True,
                 )
                 jaw_real = compute_jaw_articulation_trace(motion_real)
+                import librosa
+                row_idx = train_ds.items[idx][0]
+                li_wav_path = Path(train_ds.motion.features.rows[row_idx]["listener_file"]).with_suffix(".wav")
+                real_wav, _ = librosa.load(str(li_wav_path), sr=16000, offset=targets.window.start_s, duration=4.0)
+                if len(real_wav) < 64000:
+                    real_wav = np.pad(real_wav, (0, 64000 - len(real_wav)))
                 lsec_r, lsed_r, backend = score_lipsync_lsec_lsed(
-                    jaw_real, tts_wav, real_wavlm, syncnet_model, syncnet_repo
+                    jaw_real, real_wav[:64000], real_wavlm, syncnet_model, syncnet_repo
                 )
                 lsec_t, lsed_t, _ = score_lipsync_lsec_lsed(
                     jaw_tts, tts_wav, tts_wavlm, syncnet_model, syncnet_repo

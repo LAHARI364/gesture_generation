@@ -16,7 +16,7 @@ BACKCHANNEL_LEXICON = {
     "disgusted": "Ugh, really.",
     "concern": "Oh no.",
     "amusement": "Haha, yeah.",
-    "empathy": "I feel you.",
+    "empathy": "Feel you.",
 }
 
 
@@ -133,7 +133,7 @@ def plan_reply(
         "- SILENT: reserved/low-E or skeptical listener staying quiet; text MUST be \"\".\n"
         "- BACKCHANNEL: brief 1-2 word acknowledgment ('Mm-hmm.', 'Oh no.', 'Really?', 'I see.').\n"
         "- REPLY: spoken turn <= 8 words matching persona tone.\n"
-        'Output ONLY strict JSON starting with {"mode": '
+        'Output ONLY strict JSON starting with {"mode": "SILENT|BACKCHANNEL|REPLY", "text": "..."}'
     )
     user_prompt = (
         f"Speaker said: {analysis.transcript!r}\n"
@@ -150,7 +150,7 @@ def plan_reply(
     with torch.no_grad():
         out = mod.generate(
             **inputs,
-            max_new_tokens=36,
+            max_new_tokens=64,
             do_sample=False,
             logits_processor=processors,
         )

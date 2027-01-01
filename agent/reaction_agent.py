@@ -77,8 +77,9 @@ def tool_check_affective_incongruence(analysis: SpeakerAnalysis, _persona: Perso
     t_lbl, _ = _top_emotion(analysis.text_emotion)
     a_lbl, a_val = _top_emotion(analysis.audio_emotion)
     phrase_sarcasm = any(m in lower for m in SARCASM_MARKERS)
-    pos_text = t_lbl in {"joy", "surprise"} or any(w in lower for w in POSITIVE_WORDS)
-    neg_text = t_lbl in {"sadness", "anger", "fear", "disgust"} or any(w in lower for w in NEGATIVE_WORDS)
+    tokens = set(re.findall(r"[a-z']+", lower))
+    pos_text = t_lbl in {"joy", "surprise"} or bool(tokens & POSITIVE_WORDS)
+    neg_text = t_lbl in {"sadness", "anger", "fear", "disgust"} or bool(tokens & NEGATIVE_WORDS)
     neg_or_flat_audio = a_lbl in {"ang", "sad", "neu"} and a_val >= 0.45
     incongruent = phrase_sarcasm or (pos_text and neg_or_flat_audio) or (neg_text and a_lbl == "neu" and a_val >= 0.65)
     reason = "none"
@@ -177,7 +178,7 @@ def _calibrate_card_with_traits(
             cat = "neutral"
 
     intensity += 0.18 * (N - 0.5) + 0.14 * (E - 0.5)
-    if cat == "neutral":
+    if cat == "neutral" and E < 0.75:
         intensity = min(intensity, 0.45)
     intensity = round(max(0.05, min(0.98, intensity)), 3)
     return ReactionCard(category=cat, intensity=intensity, secondary=sec)

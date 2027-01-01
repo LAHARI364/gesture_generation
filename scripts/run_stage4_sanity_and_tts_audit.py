@@ -105,17 +105,21 @@ def run_convofusion_sanity_overfit(train_ds: TrackA, num_clips: int = 32, steps:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(42)
 
-    spk_motions, spk_wavlms, lsn_motions, lsn_masks, lsn_wavlms, oceans, rx_vecs = [], [], [], [], [], [], []
+    spk_motions, spk_wavlms, lsn_motions, lsn_masks, lsn_wavlms, oceans, rx_vecs, has_rx = [], [], [], [], [], [], [], []
     for i in range(len(train_ds)):
-        (cond, (spk_m, _)), ((targets, (lsn_m, lsn_mask)), rx_target) = train_ds[i]
-        spk_motions.append(spk_m)
+        (cond, (spk_m, spk_mask)), ((targets, (lsn_m, lsn_mask)), rx_target) = train_ds[i]
+        spk_clean = np.where(spk_mask[:, None], spk_m, 0.0).astype(np.float32)
+        spk_motions.append(spk_clean)
         spk_wavlms.append(np.asarray(cond.speaker.wavlm_features, dtype=np.float32))
         lsn_motions.append(lsn_m)
         lsn_masks.append(lsn_mask)
         lsn_wavlms.append(np.asarray(targets.listener_wavlm, dtype=np.float32))
         oceans.append(cond.persona.big_five)
-        card = rx_target.card if rx_target.card is not None else ReactionCard(category="neutral", intensity=0.5)
-        rx_vecs.append(encode_reaction_vector(card.category, card.intensity, device=torch.device("cpu")).numpy())
+        has_rx.append(rx_target.card is not None)
+        if rx_target.card is not None:
+            rx_vecs.append(encode_reaction_vector(rx_target.card.category, rx_target.card.intensity, device=torch.device("cpu")).numpy())
+        else:
+            rx_vecs.append(np.zeros(11, dtype=np.float32))
         if len(spk_motions) >= num_clips:
             break
 
@@ -126,6 +130,7 @@ def run_convofusion_sanity_overfit(train_ds: TrackA, num_clips: int = 32, steps:
     lsn_w_t = torch.tensor(np.stack(lsn_wavlms), dtype=torch.float32, device=device)
     ocean_t = torch.tensor(np.stack(oceans), dtype=torch.float32, device=device)
     rx_t = torch.tensor(np.stack(rx_vecs), dtype=torch.float32, device=device)
+    has_rx_t = torch.tensor(has_rx, dtype=torch.bool, device=device)
 
     model = PersonaAudioConditionedConvoFusion(null_dropout_prob=0.15).to(device)
     model.freeze_base_backbone()
@@ -143,9 +148,11 @@ def run_convofusion_sanity_overfit(train_ds: TrackA, num_clips: int = 32, steps:
         noise = torch.randn_like(lsn_m_t)
         noisy = (1.0 - t_val.unsqueeze(-1)) * lsn_m_t + t_val.unsqueeze(-1) * noise
 
+        drop_rx = (~has_rx_t) | (torch.rand(num_clips, device=device) < 0.15)
         pred_eps = model.predict_noise(
             noisy, t_val, spk_m_t, spk_w_t,
             lsn_wavlm=lsn_w_t, persona_ocean=ocean_t, reaction_vec=rx_t,
+            drop_reaction=drop_rx,
         )
         sq_err = ((pred_eps - noise) ** 2) * mask_t
         loss = sq_err.sum() / torch.clamp(mask_t.sum() * lsn_m_t.shape[-1], min=1.0)

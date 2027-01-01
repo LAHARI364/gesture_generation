@@ -2,8 +2,7 @@ import pytest
 from pydantic import ValidationError
 from schemas.constants import ReplyMode
 from schemas.models import Persona, ReactionCard, ReplyPlan
-from persona_listener.run_pipeline import run_pipeline
-
+from run_pipeline import run_pipeline
 
 def test_persona_validation():
     p = Persona(id="p1", big_five=[0.8, 0.7, 0.6, 0.7, 0.2], card="curious and steady")

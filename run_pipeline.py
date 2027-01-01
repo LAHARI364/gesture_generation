@@ -22,7 +22,7 @@ def run_pipeline(speaker_clip_path: str, face_image_path: str, persona: Persona)
     else:
         listener_audio = None
 
-    motion_tensor = generate_motion(analysis, card, persona, listener_audio)
+    motion_tensor = generate_motion(analysis, card, plan, persona, listener_audio_wav=listener_audio)
     output_video = render_video(face_image_path, motion_tensor, listener_audio)
     return output_video
 

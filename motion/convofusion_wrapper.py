@@ -16,11 +16,14 @@ def load_persona_convofusion(ckpt_path: Optional[str] = None, device: str = "cpu
         import torch
 
         model = PersonaAudioConditionedConvoFusion().to(device).eval()
-        if ckpt_path and os.path.exists(ckpt_path):
+        if ckpt_path:
+            if not os.path.exists(ckpt_path):
+                raise FileNotFoundError(f"Checkpoint not found: {ckpt_path}")
             state = torch.load(ckpt_path, map_location=device)
             if "model_state" in state:
                 state = state["model_state"]
-            model.load_state_dict(state, strict=False)
+            missing, unexpected = model.load_state_dict(state, strict=False)
+            print(f"[load_persona_convofusion] {ckpt_path} | missing={len(missing)}, unexpected={len(unexpected)}", flush=True)
         _STAGE4_MODEL_CACHE[key] = model
     return _STAGE4_MODEL_CACHE[key]
 
@@ -28,7 +31,7 @@ def load_persona_convofusion(ckpt_path: Optional[str] = None, device: str = "cpu
 @log_latency("Step 5: Motion Generation")
 def generate_motion(
     analysis: SpeakerAnalysis,
-    card: ReactionCard,
+    card: Optional[ReactionCard],
     plan: ReplyPlan,
     persona: Persona,
     listener_audio_wav: Optional[np.ndarray] = None,
@@ -94,8 +97,11 @@ def generate_motion(
         effective_w_audio = 0.0
 
     p_tensor = torch.tensor([persona.big_five], dtype=torch.float32, device=device)
-    r_tensor = encode_reaction_vector(card.category, card.intensity, device=device).unsqueeze(0)
-
+    r_tensor = (
+        encode_reaction_vector(card.category, card.intensity, device=device).unsqueeze(0)
+        if card is not None
+        else None
+    )
     pred = model.sample_motion(
         spk_motion=torch.from_numpy(spk_m[None]).to(device),
         spk_wavlm=torch.from_numpy(spk_w[None]).to(device),

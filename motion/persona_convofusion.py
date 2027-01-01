@@ -124,7 +124,7 @@ class PersonaAudioConditionedConvoFusion(nn.Module):
         )
 
     def freeze_base_backbone(self) -> None:
-        """Freeze base dyadic backbone so only the new cross-attention branches train."""
+        """Freeze base dyadic backbone weights and keep its dropout in eval mode."""
         base_modules = [
             self.noisy_in_proj,
             self.time_mlp,
@@ -134,8 +134,20 @@ class PersonaAudioConditionedConvoFusion(nn.Module):
             self.base_out_proj,
         ]
         for mod in base_modules:
+            mod.eval()
             for p in mod.parameters():
                 p.requires_grad = False
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+        # Keep frozen backbone deterministic (no dropout) during training
+        for mod in (
+            self.noisy_in_proj, self.time_mlp, self.spk_motion_proj,
+            self.spk_audio_proj, self.base_backbone, self.base_out_proj,
+        ):
+            if all(not p.requires_grad for p in mod.parameters()):
+                mod.eval()
+        return self
 
     def _align_temporal(self, feat: torch.Tensor, target_t: int) -> torch.Tensor:
         if feat.shape[1] == target_t:
@@ -176,18 +188,17 @@ class PersonaAudioConditionedConvoFusion(nn.Module):
         eps_base = self.base_out_proj(h_base)
 
         # Apply independent null-token dropout during training (10-20%)
+        # Independent null-token dropout + joint drop_all such that total per-stream drop ~= null_dropout_prob
         if self.training:
+            p_all = 0.05
+            p_ind = max(0.0, (self.null_dropout_prob - p_all) / (1.0 - p_all))
+            drop_all = torch.rand(B, device=device) < p_all
             if drop_audio is None:
-                drop_audio = torch.rand(B, device=device) < self.null_dropout_prob
+                drop_audio = (torch.rand(B, device=device) < p_ind) | drop_all
             if drop_persona is None:
-                drop_persona = torch.rand(B, device=device) < self.null_dropout_prob
+                drop_persona = (torch.rand(B, device=device) < p_ind) | drop_all
             if drop_reaction is None:
-                drop_reaction = torch.rand(B, device=device) < self.null_dropout_prob
-            # Also drop all streams jointly 10% of the time to anchor unconditional eps_null
-            drop_all = torch.rand(B, device=device) < 0.10
-            drop_audio = drop_audio | drop_all
-            drop_persona = drop_persona | drop_all
-            drop_reaction = drop_reaction | drop_all
+                drop_reaction = (torch.rand(B, device=device) < p_ind) | drop_all
         else:
             if drop_audio is None:
                 drop_audio = torch.zeros(B, dtype=torch.bool, device=device)
@@ -297,47 +308,34 @@ class PersonaAudioConditionedConvoFusion(nn.Module):
         num_steps: int = 8,
         seed: int = 42,
     ) -> torch.Tensor:
-        """Deterministic DDIM-style reverse diffusion sampling over [B, T, 189]."""
+        """Deterministic reverse sampling matching x_t = (1 - t) * x_0 + t * eps."""
+        was_training = self.training
         self.eval()
-        B, T, D = spk_motion.shape
-        device = spk_motion.device
-        gen = torch.Generator(device=device)
-        gen.manual_seed(seed)
-        x = torch.randn((B, T, D), generator=gen, device=device, dtype=torch.float32) * 0.25
+        try:
+            B, T, D = spk_motion.shape
+            device = spk_motion.device
+            gen = torch.Generator(device=device)
+            gen.manual_seed(seed)
+            x = torch.randn((B, T, D), generator=gen, device=device, dtype=torch.float32)
 
-        for step in range(num_steps, 0, -1):
-            t_val = float(step) / float(num_steps)
-            t_next = float(step - 1) / float(num_steps)
-            t_tensor = torch.full((B, 1), t_val, dtype=torch.float32, device=device)
-            eps_hat = self.predict_noise_cfg(
-                x, t_tensor, spk_motion, spk_wavlm,
-                lsn_wavlm=lsn_wavlm, persona_ocean=persona_ocean, reaction_vec=reaction_vec,
-                w_audio=w_audio, w_persona=w_persona, w_reaction=w_reaction,
-            )
-            # x0 prediction + deterministic DDIM step
-            x0_pred = (x - t_val * eps_hat) / max(1.0 - t_val, 0.15)
-            x = (1.0 - t_next) * x0_pred + t_next * eps_hat
+            dt = 1.0 / float(num_steps)
+            for step in range(num_steps, 0, -1):
+                t_val = float(step) / float(num_steps)
+                t_next = float(step - 1) / float(num_steps)
+                t_tensor = torch.full((B, 1), t_val, dtype=torch.float32, device=device)
+                eps_hat = self.predict_noise_cfg(
+                    x, t_tensor, spk_motion, spk_wavlm,
+                    lsn_wavlm=lsn_wavlm, persona_ocean=persona_ocean, reaction_vec=reaction_vec,
+                    w_audio=w_audio, w_persona=w_persona, w_reaction=w_reaction,
+                )
+                if t_val < 1.0:
+                    x0_pred = (x - t_val * eps_hat) / (1.0 - t_val)
+                    x = (1.0 - t_next) * x0_pred + t_next * eps_hat
+                else:
+                    # At t=1.0, x == eps so step linearly toward x - eps_hat * dt
+                    x = x - eps_hat * dt
 
-        # Smooth 25 FPS trajectory to remove 8-step DDIM frame jitter
-        x_pad = F.pad(x.transpose(1, 2), (1, 1), mode="replicate")
-        x = F.avg_pool1d(x_pad, kernel_size=3, stride=1).transpose(1, 2)
-
-        # Speech-envelope oral/jaw articulation gating (SILENT -> mouth closed; BACKCHANNEL -> brief burst)
-        joints = x.view(B, T, 63, 3)
-        head = joints[:, :, 15:16, :]
-        jaw_rel = joints[:, :, 22:25, :] - head
-
-        if lsn_wavlm is None or w_audio == 0.0:
-            speech_env = torch.zeros((B, T, 1, 1), dtype=x.dtype, device=device)
-        else:
-            energy = torch.norm(lsn_wavlm, dim=-1, keepdim=True)
-            e_min = energy.amin(dim=1, keepdim=True)
-            e_max = energy.amax(dim=1, keepdim=True)
-            norm_e = (energy - e_min) / torch.clamp(e_max - e_min, min=1e-5)
-            norm_e = torch.clamp((norm_e - 0.25) / 0.75, min=0.0, max=1.0)
-            speech_env = self._align_temporal(norm_e, T).unsqueeze(-1)
-
-        closed_pose = jaw_rel.mean(dim=1, keepdim=True)
-        joints = joints.clone()
-        joints[:, :, 22:25, :] = head + closed_pose + speech_env * (jaw_rel - closed_pose)
-        return joints.view(B, T, D)
+            x_pad = F.pad(x.transpose(1, 2), (1, 1), mode="replicate")
+            return F.avg_pool1d(x_pad, kernel_size=3, stride=1).transpose(1, 2)
+        finally:
+            self.train(was_training)
