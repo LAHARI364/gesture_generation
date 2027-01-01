@@ -236,7 +236,7 @@ def main():
             # 2. Step 5 Motion from TTS audio stream -> [100, 189] @ 25 FPS
             motion_tts = generate_motion(
                 cond.speaker,
-                tts_card,
+                card,
                 plan,
                 persona,
                 listener_audio_wav=tts_wav,
@@ -281,7 +281,7 @@ def main():
                 tts_wavlm = extract_wavlm_16k(tts_wav)
                 motion_real = generate_motion(
                     cond.speaker,
-                    tts_card,
+                    card,
                     plan,
                     persona,
                     listener_wavlm=real_wavlm,
