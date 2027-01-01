@@ -138,6 +138,22 @@ class PersonaAudioConditionedConvoFusion(nn.Module):
             for p in mod.parameters():
                 p.requires_grad = False
 
+    def load_base_backbone(self, ckpt_path: str, freeze: bool = True) -> None:
+        """Load pretrained base dyadic backbone weights before freezing."""
+        state = torch.load(ckpt_path, map_location=next(self.parameters()).device)
+        if "model_state" in state:
+            state = state["model_state"]
+        base_prefixes = (
+            "noisy_in_proj.", "time_mlp.", "spk_motion_proj.",
+            "spk_audio_proj.", "base_backbone.", "base_out_proj.",
+        )
+        base_state = {k: v for k, v in state.items() if k.startswith(base_prefixes)}
+        if not base_state:
+            raise ValueError(f"No base backbone weights found in {ckpt_path}")
+        self.load_state_dict(base_state, strict=False)
+        if freeze:
+            self.freeze_base_backbone()
+
     def train(self, mode: bool = True):
         super().train(mode)
         # Keep frozen backbone deterministic (no dropout) during training
@@ -155,6 +171,36 @@ class PersonaAudioConditionedConvoFusion(nn.Module):
         x = feat.transpose(1, 2)
         x = F.interpolate(x, size=target_t, mode="linear", align_corners=False)
         return x.transpose(1, 2)
+
+    def _base_forward(
+        self,
+        noisy_motion: torch.Tensor,
+        timestep: torch.Tensor,
+        spk_motion: torch.Tensor,
+        spk_wavlm: torch.Tensor,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        T = noisy_motion.shape[1]
+        spk_w = self._align_temporal(spk_wavlm, T)
+        t_emb = self.time_mlp(timestep).unsqueeze(1)
+        h_base = (
+            self.noisy_in_proj(noisy_motion)
+            + self.spk_motion_proj(spk_motion)
+            + self.spk_audio_proj(spk_w)
+            + t_emb
+        )
+        h_base = self.base_backbone(h_base)
+        return h_base, self.base_out_proj(h_base)
+
+    def predict_base_noise(
+        self,
+        noisy_motion: torch.Tensor,
+        timestep: torch.Tensor,
+        spk_motion: torch.Tensor,
+        spk_wavlm: torch.Tensor,
+    ) -> torch.Tensor:
+        """Stage 6A base dyadic prediction (speaker motion + audio -> listener motion)."""
+        _, eps_base = self._base_forward(noisy_motion, timestep, spk_motion, spk_wavlm)
+        return eps_base
 
     def predict_noise(
         self,
@@ -175,17 +221,7 @@ class PersonaAudioConditionedConvoFusion(nn.Module):
         """
         B, T, _ = noisy_motion.shape
         device = noisy_motion.device
-
-        spk_w = self._align_temporal(spk_wavlm, T)
-        t_emb = self.time_mlp(timestep).unsqueeze(1)
-        h_base = (
-            self.noisy_in_proj(noisy_motion)
-            + self.spk_motion_proj(spk_motion)
-            + self.spk_audio_proj(spk_w)
-            + t_emb
-        )
-        h_base = self.base_backbone(h_base)
-        eps_base = self.base_out_proj(h_base)
+        h_base, eps_base = self._base_forward(noisy_motion, timestep, spk_motion, spk_wavlm)
 
         # Apply independent null-token dropout during training (10-20%)
         # Independent null-token dropout + joint drop_all such that total per-stream drop ~= null_dropout_prob

@@ -101,13 +101,16 @@ def run_tts_and_wavlm_gap_audit(train_ds: TrackA, num_samples: int = 12) -> dict
     }
 
 
-def run_convofusion_sanity_overfit(train_ds: TrackA, num_clips: int = 32, steps: int = 120) -> dict:
+def run_convofusion_sanity_overfit(
+    train_ds: TrackA, num_clips: int = 32, steps: int = 120, base_ckpt: str = ""
+) -> dict:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(42)
 
+    sample_indices = np.linspace(0, len(train_ds) - 1, num=min(num_clips, len(train_ds)), dtype=int)
     spk_motions, spk_wavlms, lsn_motions, lsn_masks, lsn_wavlms, oceans, rx_vecs, has_rx = [], [], [], [], [], [], [], []
-    for i in range(len(train_ds)):
-        (cond, (spk_m, spk_mask)), ((targets, (lsn_m, lsn_mask)), rx_target) = train_ds[i]
+    for idx in sample_indices:
+        (cond, (spk_m, spk_mask)), ((targets, (lsn_m, lsn_mask)), rx_target) = train_ds[int(idx)]
         spk_clean = np.where(spk_mask[:, None], spk_m, 0.0).astype(np.float32)
         spk_motions.append(spk_clean)
         spk_wavlms.append(np.asarray(cond.speaker.wavlm_features, dtype=np.float32))
@@ -120,8 +123,6 @@ def run_convofusion_sanity_overfit(train_ds: TrackA, num_clips: int = 32, steps:
             rx_vecs.append(encode_reaction_vector(rx_target.card.category, rx_target.card.intensity, device=torch.device("cpu")).numpy())
         else:
             rx_vecs.append(np.zeros(11, dtype=np.float32))
-        if len(spk_motions) >= num_clips:
-            break
 
     spk_m_t = torch.tensor(np.stack(spk_motions), dtype=torch.float32, device=device)
     spk_w_t = torch.tensor(np.stack(spk_wavlms), dtype=torch.float32, device=device)
@@ -133,7 +134,8 @@ def run_convofusion_sanity_overfit(train_ds: TrackA, num_clips: int = 32, steps:
     has_rx_t = torch.tensor(has_rx, dtype=torch.bool, device=device)
 
     model = PersonaAudioConditionedConvoFusion(null_dropout_prob=0.15).to(device)
-    model.freeze_base_backbone()
+    if base_ckpt:
+        model.load_base_backbone(base_ckpt, freeze=True)
 
     trainable_params = [p for p in model.parameters() if p.requires_grad]
     frozen_params = [p for p in model.parameters() if not p.requires_grad]
@@ -198,17 +200,20 @@ def run_convofusion_sanity_overfit(train_ds: TrackA, num_clips: int = 32, steps:
         "num_clips": num_clips,
         "overfit_steps": steps,
         "null_dropout_prob": 0.15,
+        "base_backbone_frozen": bool(base_ckpt),
         "trainable_param_count": sum(p.numel() for p in trainable_params),
         "frozen_backbone_param_count": sum(p.numel() for p in frozen_params),
         "initial_masked_mse": round(initial_loss, 5),
         "final_masked_mse": round(final_loss, 5),
         "loss_reduction_ratio": round(final_loss / max(initial_loss, 1e-8), 4),
+        "loss_actually_decreased": bool(final_loss < 0.7 * initial_loss),
         "stream_sensitivity_checks": {
             "null_listener_audio_motion_shift_mse": round(audio_null_shift, 6),
             "null_persona_motion_shift_mse": round(persona_null_shift, 6),
             "w_persona_dial_0_vs_3_shift_mse": round(persona_cfg_dial_shift, 6),
             "all_streams_active_and_sensitive": (
-                audio_null_shift > 1e-5 and persona_null_shift > 1e-5 and persona_cfg_dial_shift > 1e-5
+                audio_null_shift > 1e-4 and persona_null_shift > 1e-4 and persona_cfg_dial_shift > 1e-4
+                and final_loss < 0.7 * initial_loss
             ),
         },
         "checkpoint_path": str(ckpt_out),
@@ -222,9 +227,9 @@ def main():
         type=Path,
         default=Path("/scratch/scratch26/24na10055/gesture_project/storage/cache/VERSION.txt"),
     )
-    ap.add_argument("--tts_clips", type=int, default=12)
     ap.add_argument("--overfit_clips", type=int, default=32)
     ap.add_argument("--overfit_steps", type=int, default=120)
+    ap.add_argument("--base_ckpt", type=str, default="")
     args = ap.parse_args()
 
     train_ds = TrackA.open(args.version, split="train")
@@ -236,7 +241,7 @@ def main():
     print("Saved Stage 4 TTS & WavLM gap report to", tts_out, flush=True)
 
     overfit_report = run_convofusion_sanity_overfit(
-        train_ds, num_clips=args.overfit_clips, steps=args.overfit_steps
+        train_ds, num_clips=args.overfit_clips, steps=args.overfit_steps, base_ckpt=args.base_ckpt
     )
     overfit_out = REPO_DIR / "evaluation" / "stage4_sanity_overfit_results.json"
     overfit_out.write_text(json.dumps(overfit_report, indent=2) + "\n", encoding="utf-8")
