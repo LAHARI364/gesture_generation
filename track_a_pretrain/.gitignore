@@ -1,0 +1,12 @@
+runs/
+logs/
+*.npz
+*.npy
+*.pt
+*.ckpt
+*.safetensors
+.env*
+*.local
+slurm-*.out
+current_training_job.txt
+__pycache__/
